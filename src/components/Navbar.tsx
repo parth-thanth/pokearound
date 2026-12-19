@@ -194,7 +194,7 @@ export function Navbar() {
 
         {/* Full-width Desktop Mega Menu (clip-reveal 400ms) */}
         <AnimatePresence>
-          {activeGroup && (
+          {activeGroup && activeGroup.subcategories.length > 0 && (
             <motion.div
               key="mega-menu-shell"
               initial={{ clipPath: 'inset(0 0 100% 0)', opacity: 0.96 }}
@@ -262,7 +262,7 @@ export function Navbar() {
 
       {/* Soft 35% black backdrop dim while mega menu is open */}
       <AnimatePresence>
-        {activeGroup && (
+        {activeGroup && activeGroup.subcategories.length > 0 && (
           <motion.div
             key="mega-backdrop"
             initial={{ opacity: 0 }}

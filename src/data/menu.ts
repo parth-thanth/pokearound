@@ -7,23 +7,25 @@ import { ComponentDefinition, MenuCategoryGroup, PartSpec } from './types';
  */
 export function buildMegaMenu(): readonly MenuCategoryGroup[] {
   return CATEGORIES.map((cat) => {
-    const subcategories = cat.subcategories.map((sub) => {
-      const matching = COMPONENTS.filter(
-        (c) => c.category === cat.id && c.subcategory === sub.name
-      );
-      const items = [
-        ...matching.map((c) => ({
-          label: c.name,
-          componentId: c.id,
-          available: c.available,
-        })),
-        ...(sub.comingSoonItems ?? []).map((label) => ({
-          label,
-          available: false,
-        })),
-      ];
-      return { name: sub.name, items };
-    });
+    const subcategories = cat.subcategories
+      .map((sub) => {
+        const matching = COMPONENTS.filter(
+          (c) => c.category === cat.id && c.subcategory === sub.name
+        );
+        const items = [
+          ...matching.map((c) => ({
+            label: c.name,
+            componentId: c.id,
+            available: c.available,
+          })),
+          ...(sub.comingSoonItems ?? []).map((label) => ({
+            label,
+            available: false,
+          })),
+        ];
+        return { name: sub.name, items };
+      })
+      .filter((sub) => sub.items.length > 0);
     return {
       id: cat.id,
       label: cat.label,

@@ -1,9 +1,10 @@
 export type CategoryId =
-  | 'passive'
-  | 'semiconductors'
   | 'microcontrollers'
+  | 'semiconductors'
+  | 'passive'
   | 'sensors'
   | 'power'
+  | 'actuators'
   | 'prototyping';
 
 export type ComponentId =
@@ -14,7 +15,19 @@ export type ComponentId =
   | 'transistor-bc547'
   | 'esp32-devkit'
   | 'arduino-uno-r3'
-  | 'half-size-breadboard';
+  | 'half-size-breadboard'
+  | 'aa-alkaline-battery'
+  | 'battery-9v'
+  | 'cr2032-coin-cell'
+  | 'regulator-7805'
+  | 'ldr-photoresistor'
+  | 'ir-photodiode'
+  | 'bh1750-light-sensor'
+  | 'hc-sr04-ultrasonic'
+  | 'vl53l0x-tof-sensor'
+  | 'sg90-micro-servo'
+  | 'mg996r-servo'
+  | 'dc-hobby-motor-130';
 
 export type Vec3 = readonly [number, number, number];
 

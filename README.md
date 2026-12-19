@@ -6,7 +6,7 @@ An interactive 3D explorer of electronic components built to real millimeter sca
 
 ## Features
 
-- **Procedural 3D Models (Zero External Assets)**: All 8 components are constructed in code with Three.js geometry and procedural studio softbox lighting — no external `.glb` models, images, or HDRIs.
+- **Procedural 3D Models (Zero External Assets)**: All 20 components are constructed in code with Three.js geometry and procedural studio softbox lighting — no external `.glb` models, images, or HDRIs.
 - **Exploded View Slider**: Smooth, spring-damped `Closed — Poke it open` range slider with staggered layer peeling, leader lines, inner-part reveal thresholds, and `Space` / arrow key controls.
 - **Hover & Click Inspection**: Hover to see a part's name, click to see what it does. The hovered or selected part gets a soft cyan outline while other parts dim; clicking opens a clean rounded description card next to the part, dismissible via close button, empty space, Escape, or dragging. Supports touch tap and full keyboard access from the Parts list.
 - **Data-Driven Mega Menu & Search**: Single-line sticky navigation generated dynamically from typed local data files, plus a `Cmd/Ctrl + K` command search overlay, mobile accordion drawer, an About / Contact page, and a dedicated `404` page for unknown routes or component slugs.
@@ -17,17 +17,29 @@ An interactive 3D explorer of electronic components built to real millimeter sca
   - Respects `prefers-reduced-motion` across Framer Motion, Lenis smooth scroll, camera dolly-in, turntable rotation, and stage fade-in.
   - Skip-to-content link, semantic landmarks, ARIA labels/live regions, and visible 2 px `#22D3EE` focus outlines across controls.
 
-## Included Components (v1)
+## Included Components
 
 | Category | Component | Parts |
 | --- | --- | --- |
-| Passive | Carbon Film Resistor (330 Ω, 1/4 W) | Color bands (orange, orange, brown, gold), protective coating, resistive film, ceramic core, end caps, leads |
-| Passive | Electrolytic Capacitor | Safety vent, plastic sleeve, aluminum can, wound foil and electrolyte, rubber seal, leads |
+| Microcontrollers | ESP32 DevKit (WROOM-32) | Metal RF shield, ESP32 SoC, flash memory chip, PCB antenna, USB port, USB-to-UART chip, voltage regulator, EN / BOOT buttons, GPIO headers |
+| Microcontrollers | Arduino Uno R3 | ATmega328P microcontroller, DIP socket, USB-B port, voltage regulator, 16 MHz crystal, reset button, header pins, USB-to-serial chip, status LEDs |
 | Semiconductors | 5 mm LED | Epoxy lens (dome), flat edge marker, semiconductor die (chip), bond wire, reflector cup / anvil (cathode), post (anode), leads (legs) |
 | Semiconductors | 1N4007 Rectifier Diode | Cathode band, epoxy body, silicon PN junction (die), internal contacts, leads |
 | Semiconductors | BC547 NPN Transistor | Plastic body, silicon die, bond wires, collector lead, base lead, emitter lead |
-| Microcontrollers | Arduino Uno R3 | ATmega328P microcontroller, DIP socket, USB-B port, voltage regulator, 16 MHz crystal, reset button, header pins, USB-to-serial chip, status LEDs |
-| Microcontrollers | ESP32 DevKit (WROOM-32) | Metal RF shield, ESP32 SoC, flash memory chip, PCB antenna, USB port, USB-to-UART chip, voltage regulator, EN / BOOT buttons, GPIO headers |
+| Passive | Carbon Film Resistor (330 Ω, 1/4 W) | Color bands (orange, orange, brown, gold), protective coating, resistive film, ceramic core, end caps, leads |
+| Passive | Electrolytic Capacitor | Safety vent, plastic sleeve, aluminum can, wound foil and electrolyte, rubber seal, leads |
+| Sensors | LDR Photoresistor (5 mm) | Clear epoxy coating, cadmium sulfide track, metal electrodes, ceramic base, leads |
+| Sensors | Photodiode (5 mm Clear) | Clear epoxy lens, flat rim marker, silicon PIN die, bond wire, metal anvil and post, leads |
+| Sensors | BH1750 Light Sensor Module | Optical dome window, BH1750FVI sensor chip, 3.3 V regulator, pull-up resistors, PCB breakout board, I2C header pins |
+| Sensors | HC-SR04 Ultrasonic Sensor | Metal mesh grilles, transducer housings (T and R), piezoelectric discs, timing crystal (4 MHz), driver and echo ICs, PCB board, 4-pin header |
+| Sensors | VL53L0X Time-of-Flight Sensor | Optical cover window, VCSEL laser emitter, SPAD detector array, sensor module housing, PCB breakout board, I2C header pins |
+| Power | AA Alkaline Battery | Printed label, steel can, positive terminal cap, manganese dioxide cathode, separator, zinc anode gel, brass current collector, seal and safety vent, negative terminal cap |
+| Power | 9V Battery (PP3, 6LR61) | Printed label, steel jacket, snap terminals, six cells in series, contact plates, insulating base |
+| Power | CR2032 Coin Cell | Positive can, manganese dioxide cathode, separator and electrolyte, lithium anode, gasket seal, negative cap |
+| Power | 7805 Voltage Regulator (TO-220) | Metal heat-sink tab, plastic body, silicon die, bond wires, input lead, ground lead, output lead |
+| Actuators | SG90 Micro Servo | Servo horn, top cover, plastic gear train, potentiometer, brushed DC motor, control PCB and chip, bottom case and wires |
+| Actuators | MG996R Metal-Gear Servo | Double-arm servo horn, top case and output spline, metal gear train, feedback potentiometer, high-torque DC motor, digital control PCB, bottom case and cable |
+| Actuators | 130 Brushed DC Motor | Output shaft, steel outer can, curved permanent magnets, wound rotor (armature), commutator, contact brushes, rear plastic end bell |
 | Prototyping | Half-size Breadboard | ABS top housing, center channel, terminal strips, power rails, metal spring clips, backing plate |
 
 ## Tech Stack

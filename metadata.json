@@ -1,0 +1,6 @@
+{
+  "name": "Poke Around",
+  "description": "Every gadget has a secret. Go find it.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

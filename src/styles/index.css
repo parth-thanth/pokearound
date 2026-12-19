@@ -1,0 +1,162 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: "Barlow Condensed", system-ui, sans-serif;
+    --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+    --cl-bg: #F5F5F3;
+    --cl-surface: #ECECE8;
+    --cl-ink: #111111;
+    --cl-muted: #5A5A55;
+    --cl-border: rgba(17, 17, 17, 0.12);
+    --cl-accent: #22D3EE;
+  }
+
+  .dark {
+    --cl-bg: #0B0B0C;
+    --cl-surface: #141416;
+    --cl-ink: #F5F5F3;
+    --cl-muted: #9A9AA2;
+    --cl-border: rgba(245, 245, 243, 0.12);
+    --cl-accent: #22D3EE;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--cl-bg);
+    color: var(--cl-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft seamless studio stage glow (zero hard box edges) */
+.stage-vignette-light {
+  background: radial-gradient(
+    ellipse 62% 58% at 50% 50%,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(245, 245, 243, 0) 76%
+  );
+}
+
+.stage-vignette-dark {
+  background: radial-gradient(
+    ellipse 62% 58% at 50% 50%,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(11, 11, 12, 0) 76%
+  );
+}
+
+/* Accessible custom range slider for Open/Closed exploded view */
+input[type="range"].poke-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].poke-slider:focus-visible {
+  outline: 2px solid #22D3EE;
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+input[type="range"].poke-slider::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+input[type="range"].poke-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -6px;
+  border-radius: 999px;
+  background: var(--cl-ink);
+  border: 2px solid var(--cl-bg);
+  box-shadow: 0 0 0 1px var(--cl-border);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+}
+
+input[type="range"].poke-slider:hover::-webkit-slider-thumb,
+input[type="range"].poke-slider:active::-webkit-slider-thumb {
+  transform: scale(1.32);
+  background: #22D3EE;
+}
+
+input[type="range"].poke-slider::-moz-range-track {
+  height: 2px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+input[type="range"].poke-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--cl-ink);
+  border: 2px solid var(--cl-bg);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+}
+
+input[type="range"].poke-slider:hover::-moz-range-thumb,
+input[type="range"].poke-slider:active::-moz-range-thumb {
+  transform: scale(1.32);
+  background: #22D3EE;
+}
+
+/* Smooth hairline hover underline */
+.nav-underline {
+  position: relative;
+}
+
+.nav-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-underline:hover::after,
+.nav-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

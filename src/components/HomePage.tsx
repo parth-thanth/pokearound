@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { memo, useCallback, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowDownRight, ArrowRight } from 'lucide-react';
 import { EASE_ENTRANCE } from '../config/constants';
@@ -12,20 +12,20 @@ import { StudioStage } from '../three/scene/StudioStage';
 import { EmailIcon, InstagramIcon, LinkedInIcon, PokeAroundLogo } from './BrandAndIcons';
 import { LineReveal, MagneticButton } from './MotionPrimitives';
 
-function ComponentCard({
+const ComponentCard = memo(function ComponentCard({
   component,
   index,
   is3dReady,
   onHoverStart,
   onHoverEnd,
-  onSelect,
+  onSelectComponent,
 }: {
   component: ComponentDefinition;
   index: number;
   is3dReady: boolean;
   onHoverStart: (target: PreviewHoverTarget) => void;
   onHoverEnd: (id: ComponentId) => void;
-  onSelect: () => void;
+  onSelectComponent: (id: ComponentId) => void;
 }) {
   const pointerRef = useRef({ x: 0, y: 0 });
   const tileRef = useRef<HTMLDivElement | null>(null);
@@ -74,7 +74,7 @@ function ComponentCard({
   return (
     <motion.button
       type="button"
-      onClick={onSelect}
+      onClick={() => onSelectComponent(component.id)}
       onMouseEnter={handleEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
@@ -124,14 +124,13 @@ function ComponentCard({
       </p>
     </motion.button>
   );
-}
+});
 
-export function HomePage() {
-  const selectComponent = useLabStore((s) => s.selectComponent);
-  const goAbout = useLabStore((s) => s.goAbout);
-  const goHome = useLabStore((s) => s.goHome);
-  const heroComponent = getComponentById('half-size-breadboard');
-
+function CollectionSection({
+  onSelectComponent,
+}: {
+  onSelectComponent: (id: ComponentId) => void;
+}) {
   const [hoveredPreview, setHoveredPreview] = useState<PreviewHoverTarget | null>(null);
   const [readyPreviewId, setReadyPreviewId] = useState<ComponentId | null>(null);
 
@@ -148,6 +147,73 @@ export function HomePage() {
   const handlePreviewReady = useCallback((id: ComponentId) => {
     setReadyPreviewId(id);
   }, []);
+
+  const handleCardSelect = useCallback(
+    (id: ComponentId) => {
+      setHoveredPreview(null);
+      setReadyPreviewId(null);
+      onSelectComponent(id);
+    },
+    [onSelectComponent]
+  );
+
+  return (
+    <section
+      id="collection"
+      className="max-w-[1600px] mx-auto px-6 md:px-10 pt-20 md:pt-28 pb-24"
+    >
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 md:mb-16">
+        <div>
+          <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-[#5A5A55] dark:text-[#9A9AA2] mb-3">
+            Library v1
+          </p>
+          <h2 className="font-display font-bold text-[clamp(2.2rem,3.6vw,3.25rem)] leading-[1.05] text-[#111111] dark:text-[#F5F5F3]">
+            <LineReveal lines={['Pick a component']} />
+          </h2>
+        </div>
+        <p className="text-[15px] leading-[1.55] text-[#5A5A55] dark:text-[#9A9AA2] max-w-[40ch]">
+          Hover any tile for a live 3D preview. Select it to slide open every internal layer and read verified specifications.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-10">
+        {COMPONENTS.map((comp, idx) => (
+          <ComponentCard
+            key={comp.id}
+            component={comp}
+            index={idx}
+            is3dReady={
+              hoveredPreview?.component.id === comp.id && readyPreviewId === comp.id
+            }
+            onHoverStart={handleHoverStart}
+            onHoverEnd={handleHoverEnd}
+            onSelectComponent={handleCardSelect}
+          />
+        ))}
+      </div>
+
+      <SharedCardPreviewHost
+        target={hoveredPreview}
+        ready={hoveredPreview !== null && readyPreviewId === hoveredPreview.component.id}
+        onReady={handlePreviewReady}
+      />
+    </section>
+  );
+}
+
+export function HomePage() {
+  const selectComponent = useLabStore((s) => s.selectComponent);
+  const goAbout = useLabStore((s) => s.goAbout);
+  const goHome = useLabStore((s) => s.goHome);
+  const heroComponent = getComponentById('half-size-breadboard');
+
+  const handleSelectComponent = useCallback(
+    (id: ComponentId) => {
+      selectComponent(id);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [selectComponent]
+  );
 
   const scrollToCollection = () => {
     const el = document.getElementById('collection');
@@ -252,52 +318,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Component Collection Grid */}
-      <section
-        id="collection"
-        className="max-w-[1600px] mx-auto px-6 md:px-10 pt-20 md:pt-28 pb-24"
-      >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 md:mb-16">
-          <div>
-            <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-[#5A5A55] dark:text-[#9A9AA2] mb-3">
-              Library v1
-            </p>
-            <h2 className="font-display font-bold text-[clamp(2.2rem,3.6vw,3.25rem)] leading-[1.05] text-[#111111] dark:text-[#F5F5F3]">
-              <LineReveal lines={['Pick a component']} />
-            </h2>
-          </div>
-          <p className="text-[15px] leading-[1.55] text-[#5A5A55] dark:text-[#9A9AA2] max-w-[40ch]">
-            Hover any tile for a live 3D preview. Select it to slide open every internal layer and read verified specifications.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-10">
-          {COMPONENTS.map((comp, idx) => (
-            <ComponentCard
-              key={comp.id}
-              component={comp}
-              index={idx}
-              is3dReady={
-                hoveredPreview?.component.id === comp.id && readyPreviewId === comp.id
-              }
-              onHoverStart={handleHoverStart}
-              onHoverEnd={handleHoverEnd}
-              onSelect={() => {
-                setHoveredPreview(null);
-                setReadyPreviewId(null);
-                selectComponent(comp.id);
-                window.scrollTo({ top: 0, behavior: 'auto' });
-              }}
-            />
-          ))}
-        </div>
-
-        <SharedCardPreviewHost
-          target={hoveredPreview}
-          ready={hoveredPreview !== null && readyPreviewId === hoveredPreview.component.id}
-          onReady={handlePreviewReady}
-        />
-      </section>
+      {/* Component Collection Grid (isolated hover state for 60 fps) */}
+      <CollectionSection onSelectComponent={handleSelectComponent} />
 
       {/* Minimal Footer */}
       <footer className="max-w-[1600px] mx-auto px-6 md:px-10 border-t border-black/10 dark:border-white/10 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-[13px] text-[#5A5A55] dark:text-[#9A9AA2]">

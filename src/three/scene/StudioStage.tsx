@@ -331,7 +331,22 @@ export function StudioStage({
   const [resetSignal, setResetSignal] = useState(0);
   const [userInteracted, setUserInteracted] = useState(false);
   const [stageRevealed, setStageRevealed] = useState(reducedMotion);
+  const [heroInView, setHeroInView] = useState(true);
   const isSoftwareGl = useMemo(() => detectSoftwareGl(), []);
+
+  // Pause hero WebGL render loop while scrolled offscreen so the component grid stays at 60 fps
+  useEffect(() => {
+    if (!heroMode || !stageRef.current || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setHeroInView(entry.isIntersecting);
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(stageRef.current);
+    return () => observer.disconnect();
+  }, [heroMode]);
 
   // Fade stage cleanly in from black over 500 ms to avoid any procedural mount pop (skip if reduced motion)
   useEffect(() => {
@@ -392,6 +407,7 @@ export function StudioStage({
       data-testid={heroMode ? 'hero-stage' : 'component-stage'}
     >
       <Canvas
+        frameloop={heroMode && !heroInView ? 'demand' : 'always'}
         shadows={!isSoftwareGl}
         dpr={isSoftwareGl ? 1 : [1, 2]}
         camera={{

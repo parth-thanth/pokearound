@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ArrowDownRight } from 'lucide-react';
 import * as THREE from 'three';
@@ -14,6 +14,7 @@ export interface PreviewHoverTarget {
 }
 
 const PREVIEW_HEADER_HEIGHT_PX = 72;
+const HOVER_SWAP_DEBOUNCE_MS = 45;
 
 function RotatingPreviewModel({
   component,
@@ -24,14 +25,13 @@ function RotatingPreviewModel({
   pointerRef: React.MutableRefObject<{ x: number; y: number }>;
   onReady: (id: ComponentId) => void;
 }) {
-  const { camera, invalidate, gl } = useThree();
+  const { camera, invalidate } = useThree();
   const ref = useRef<THREE.Group | null>(null);
   const spinYRef = useRef(-0.35);
   const tiltXRef = useRef(0.1);
   const tiltOffsetYRef = useRef(0);
-  const readyStateRef = useRef<{ id: ComponentId; frames: number; reported: boolean }>({
+  const readyStateRef = useRef<{ id: ComponentId; reported: boolean }>({
     id: component.id,
-    frames: 0,
     reported: false,
   });
   const reducedMotion = usePrefersReducedMotion();
@@ -51,20 +51,15 @@ function RotatingPreviewModel({
       ref.current.rotation.set(0.1, -0.35, 0);
     }
 
-    readyStateRef.current = { id: component.id, frames: 0, reported: false };
-    gl.setClearColor(0x000000, 0);
+    readyStateRef.current = { id: component.id, reported: false };
     invalidate();
-  }, [component.id, component.camera.position, camera, gl, invalidate]);
+  }, [component.id, component.camera.position, camera, invalidate]);
 
   useFrame((_, delta) => {
     const rs = readyStateRef.current;
     if (rs.id === component.id && !rs.reported) {
-      rs.frames += 1;
-      // Wait for 2 rendered frames so the WebGL buffer has the new model before fading in
-      if (rs.frames >= 2) {
-        rs.reported = true;
-        onReady(component.id);
-      }
+      rs.reported = true;
+      onReady(component.id);
     }
 
     if (!ref.current || reducedMotion) return;
@@ -326,7 +321,7 @@ function BlueprintSilhouette({ id }: { id: ComponentId }) {
   }
 }
 
-export function CardPreview({
+export const CardPreview = memo(function CardPreview({
   component,
   is3dReady = false,
 }: {
@@ -341,7 +336,7 @@ export function CardPreview({
     <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
       <div
         data-preview-tilt="true"
-        className={`w-full h-full flex items-center justify-center will-change-transform ${
+        className={`w-full h-full flex items-center justify-center ${
           reducedMotion
             ? 'transition-opacity duration-150'
             : 'transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]'
@@ -353,14 +348,14 @@ export function CardPreview({
       </div>
     </div>
   );
-}
+});
 
 /**
  * Single pre-warmed shared WebGL preview Canvas for all component cards.
- * Eliminates the ~1s context-creation delay and black flash on hover:
  * - Mounts once after the hero paints (never recreated on hover)
- * - Stays at opacity 0 until 2 frames render for the active component
- * - Crossfades smoothly over the card's blueprint silhouette
+ * - Debounces rapid sweeps across cards (45 ms) so throwaway models never stall the main thread
+ * - Runs at dpr={1} for consistent 60 fps and low GPU fill rate
+ * - Keeps the card blueprint visible until the first WebGL frame finishes rendering
  * - Pauses the render loop (frameloop="demand") when idle
  */
 export function SharedCardPreviewHost({
@@ -378,12 +373,26 @@ export function SharedCardPreviewHost({
   const reducedMotion = usePrefersReducedMotion();
 
   const overlayRef = useRef<HTMLDivElement | null>(null);
+  const lastSizeRef = useRef<{ w: number; h: number }>({ w: 280, h: 210 });
   const activeIdRef = useRef<ComponentId | null>(null);
   const [canvasMounted, setCanvasMounted] = useState(false);
+  const [settledTarget, setSettledTarget] = useState<PreviewHoverTarget | null>(null);
 
   activeIdRef.current = target?.component.id ?? null;
 
-  // Pre-warm the single shared WebGL context once idle so first hover is instant
+  // Debounce rapid mouse sweeps across cards so we don't compile models you only brush past
+  useEffect(() => {
+    if (!target) {
+      setSettledTarget(null);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setSettledTarget(target);
+    }, HOVER_SWAP_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [target]);
+
+  // Pre-warm the single shared WebGL context once idle so first hover is fast
   useEffect(() => {
     if (isSoftwareGl) return;
     let cancelled = false;
@@ -397,20 +406,20 @@ export function SharedCardPreviewHost({
     }).requestIdleCallback;
 
     if (ric) {
-      const id = ric(mount, { timeout: 700 });
+      const id = ric(mount, { timeout: 900 });
       return () => {
         cancelled = true;
         (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(id);
       };
     }
-    const timer = window.setTimeout(mount, 250);
+    const timer = window.setTimeout(mount, 400);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
   }, [isSoftwareGl]);
 
-  // Also mount immediately if user hovers before the idle timer fires
+  // Mount immediately if user hovers before the idle timer fires
   useEffect(() => {
     if (target && !isSoftwareGl && !canvasMounted) {
       setCanvasMounted(true);
@@ -422,33 +431,25 @@ export function SharedCardPreviewHost({
     const tile = target?.tileEl;
     if (!el || !tile) return;
     const rect = tile.getBoundingClientRect();
+    const w = Math.round(rect.width);
+    const h = Math.round(rect.height);
+    if (w !== lastSizeRef.current.w || h !== lastSizeRef.current.h) {
+      lastSizeRef.current.w = w;
+      lastSizeRef.current.h = h;
+      el.style.width = `${w}px`;
+      el.style.height = `${h}px`;
+    }
     const clipTop = Math.max(0, PREVIEW_HEADER_HEIGHT_PX - rect.top);
-    el.style.width = `${rect.width}px`;
-    el.style.height = `${rect.height}px`;
     el.style.transform = `translate3d(${rect.left}px, ${rect.top}px, 0)`;
     el.style.clipPath = clipTop > 0 ? `inset(${clipTop}px 0px 0px 0px)` : 'none';
   }, [target]);
 
-  // Keep overlay pixel-locked to the hovered card tile across hover lift, scroll, and resize
+  // Position overlay once on hover start and once when ready (zero per-frame layout polling)
   useLayoutEffect(() => {
     if (!target) return;
     syncRect();
 
     let rafId: number | null = null;
-    let liftRafId: number | null = null;
-    const liftStart = performance.now();
-
-    // Follow the card's 200ms hover lift (-4px) so the 3D overlay stays perfectly aligned
-    const followLift = (now: number) => {
-      syncRect();
-      if (now - liftStart < 280) {
-        liftRafId = window.requestAnimationFrame(followLift);
-      } else {
-        liftRafId = null;
-      }
-    };
-    liftRafId = window.requestAnimationFrame(followLift);
-
     const scheduleSync = () => {
       if (rafId !== null) return;
       rafId = window.requestAnimationFrame(() => {
@@ -457,39 +458,42 @@ export function SharedCardPreviewHost({
       });
     };
 
+    const settledTimer = window.setTimeout(syncRect, 210);
     window.addEventListener('scroll', scheduleSync, { passive: true });
     window.addEventListener('resize', scheduleSync, { passive: true });
     return () => {
+      window.clearTimeout(settledTimer);
       window.removeEventListener('scroll', scheduleSync);
       window.removeEventListener('resize', scheduleSync);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
-      if (liftRafId !== null) window.cancelAnimationFrame(liftRafId);
     };
-  }, [target, syncRect]);
+  }, [target, ready, syncRect]);
 
   const handleModelReady = useCallback(
     (id: ComponentId) => {
-      if (activeIdRef.current === id) {
-        onReady(id);
-      }
+      window.requestAnimationFrame(() => {
+        if (activeIdRef.current === id) {
+          onReady(id);
+        }
+      });
     },
     [onReady]
   );
 
   if (isSoftwareGl || !canvasMounted) return null;
 
-  const isVisible = target !== null && ready;
+  const isVisible = target !== null && settledTarget?.component.id === target.component.id && ready;
 
   return (
     <div
       ref={overlayRef}
       aria-hidden="true"
       data-testid="shared-card-preview"
-      className={`fixed top-0 left-0 z-20 pointer-events-none overflow-hidden will-change-[transform,opacity] ${
+      className={`fixed top-0 left-0 z-20 pointer-events-none overflow-hidden ${
         isVisible
           ? reducedMotion
             ? 'opacity-100 visible transition-opacity duration-150'
-            : 'opacity-100 visible transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]'
+            : 'opacity-100 visible transition-opacity duration-180 ease-[cubic-bezier(0.22,1,0.36,1)]'
           : target !== null
             ? 'opacity-0 visible transition-none'
             : 'opacity-0 invisible transition-none'
@@ -500,37 +504,37 @@ export function SharedCardPreviewHost({
         transform: 'translate3d(-9999px, -9999px, 0)',
       }}
     >
-      <div className="w-full h-full pointer-events-none [&_div]:!pointer-events-none [&_canvas]:!pointer-events-none">
+      <div className="w-full h-full pointer-events-none [&>div]:!pointer-events-none">
         <Canvas
-          dpr={[1, 1.5]}
-          frameloop={target ? 'always' : 'demand'}
+          dpr={1}
+          frameloop={settledTarget ? 'always' : 'demand'}
           camera={{ fov: 34, near: 0.2, far: 1000, position: [20, 14, 24] }}
           gl={{
             antialias: true,
             alpha: true,
-            premultipliedAlpha: true,
             powerPreference: 'high-performance',
           }}
           onCreated={({ gl }) => {
             gl.setClearColor(0x000000, 0);
+            gl.domElement.style.pointerEvents = 'none';
           }}
           style={{ background: 'transparent', pointerEvents: 'none' }}
         >
           <hemisphereLight args={['#FFFFFF', '#D8D8D2', isDark ? 1.15 : 1.35]} />
           <directionalLight position={[40, 60, 50]} intensity={2.2} />
           <directionalLight position={[-40, 20, -30]} intensity={1.1} />
-          {target && (
+          {settledTarget && (
             <RotatingPreviewModel
-              key={target.component.id}
-              component={target.component}
-              pointerRef={target.pointerRef}
+              key={settledTarget.component.id}
+              component={settledTarget.component}
+              pointerRef={settledTarget.pointerRef}
               onReady={handleModelReady}
             />
           )}
         </Canvas>
       </div>
       <div
-        className={`absolute bottom-3 right-3 text-[#22D3EE] transition-opacity duration-200 ${
+        className={`absolute bottom-3 right-3 text-[#22D3EE] transition-opacity duration-150 ${
           isVisible ? 'opacity-100' : 'opacity-0'
         }`}
       >

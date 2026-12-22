@@ -1,40 +1,91 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowDownRight, ArrowRight } from 'lucide-react';
 import { EASE_ENTRANCE } from '../config/constants';
 import { SITE } from '../config/site';
 import { COMPONENTS, getComponentById } from '../data/components';
-import { ComponentDefinition } from '../data/types';
+import { ComponentDefinition, ComponentId } from '../data/types';
 import { useLabStore } from '../store/useLabStore';
-import { CardPreview } from '../three/scene/CardPreview';
+import { usePrefersReducedMotion } from '../three/hooks/isSoftwareGl';
+import { CardPreview, PreviewHoverTarget, SharedCardPreviewHost } from '../three/scene/CardPreview';
 import { StudioStage } from '../three/scene/StudioStage';
 import { EmailIcon, InstagramIcon, LinkedInIcon, PokeAroundLogo } from './BrandAndIcons';
+import { LineReveal, MagneticButton } from './MotionPrimitives';
 
 function ComponentCard({
   component,
   index,
+  is3dReady,
+  onHoverStart,
+  onHoverEnd,
   onSelect,
 }: {
   component: ComponentDefinition;
   index: number;
+  is3dReady: boolean;
+  onHoverStart: (target: PreviewHoverTarget) => void;
+  onHoverEnd: (id: ComponentId) => void;
   onSelect: () => void;
 }) {
-  const [hovered, setHovered] = useState(false);
+  const pointerRef = useRef({ x: 0, y: 0 });
+  const tileRef = useRef<HTMLDivElement | null>(null);
+  const reducedMotion = usePrefersReducedMotion();
+
+  const applyTileTilt = (nx: number, ny: number) => {
+    const tile = tileRef.current;
+    if (!tile) return;
+    const tiltTarget = tile.querySelector<HTMLElement>('[data-preview-tilt="true"]');
+    if (!tiltTarget) return;
+    if (reducedMotion || (nx === 0 && ny === 0)) {
+      tiltTarget.style.transform = '';
+      return;
+    }
+    const rx = (-ny * 5.5).toFixed(2);
+    const ry = (nx * 7.5).toFixed(2);
+    tiltTarget.style.transform = `perspective(600px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+  };
+
+  const handleEnter = () => {
+    if (tileRef.current) {
+      onHoverStart({ component, tileEl: tileRef.current, pointerRef });
+    }
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (reducedMotion || e.pointerType !== 'mouse') return;
+    const tile = tileRef.current;
+    if (!tile) return;
+    const rect = tile.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+    const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
+    pointerRef.current.x = nx;
+    pointerRef.current.y = ny;
+    applyTileTilt(nx, ny);
+  };
+
+  const handlePointerLeave = () => {
+    onHoverEnd(component.id);
+    pointerRef.current.x = 0;
+    pointerRef.current.y = 0;
+    applyTileTilt(0, 0);
+  };
 
   return (
     <motion.button
       type="button"
       onClick={onSelect}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setHovered(true)}
-      onBlur={() => setHovered(false)}
-      initial={{ opacity: 0, y: 24 }}
+      onMouseEnter={handleEnter}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      onFocus={handleEnter}
+      onBlur={handlePointerLeave}
+      initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.52, delay: (index % 4) * 0.055, ease: EASE_ENTRANCE }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.5, delay: (index % 4) * 0.06, ease: EASE_ENTRANCE }}
       data-testid={`card-${component.id}`}
-      className="group text-left flex flex-col border-t border-black/12 dark:border-white/12 pt-5 pb-8 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-4"
+      className="btn-press group text-left flex flex-col border-t border-black/12 dark:border-white/12 pt-5 pb-8 cursor-pointer transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-4"
     >
       <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.12em] text-[#5A5A55] dark:text-[#9A9AA2] mb-4">
         <span>{component.subcategory}</span>
@@ -44,9 +95,16 @@ function ComponentCard({
       </div>
 
       {/* Minimal generous tile */}
-      <div className="relative aspect-[4/3] w-full bg-[#ECECE8] dark:bg-[#222226] overflow-hidden mb-5">
-        <CardPreview component={component} active={hovered} />
-        <div className="absolute bottom-3 right-3 text-[#111111] dark:text-[#F5F5F3] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+      <div
+        ref={tileRef}
+        className="relative aspect-[4/3] w-full bg-[#ECECE8] dark:bg-[#222226] overflow-hidden mb-5"
+      >
+        <CardPreview component={component} is3dReady={is3dReady} />
+        <div
+          className={`absolute bottom-3 right-3 text-[#111111] dark:text-[#F5F5F3] transition-opacity duration-300 ${
+            is3dReady ? 'opacity-0' : 'opacity-0 group-hover:opacity-100'
+          }`}
+        >
           <ArrowDownRight size={18} className="text-[#22D3EE]" />
         </div>
       </div>
@@ -74,6 +132,23 @@ export function HomePage() {
   const goHome = useLabStore((s) => s.goHome);
   const heroComponent = getComponentById('half-size-breadboard');
 
+  const [hoveredPreview, setHoveredPreview] = useState<PreviewHoverTarget | null>(null);
+  const [readyPreviewId, setReadyPreviewId] = useState<ComponentId | null>(null);
+
+  const handleHoverStart = useCallback((target: PreviewHoverTarget) => {
+    setHoveredPreview(target);
+    setReadyPreviewId((prev) => (prev === target.component.id ? prev : null));
+  }, []);
+
+  const handleHoverEnd = useCallback((id: ComponentId) => {
+    setHoveredPreview((prev) => (prev?.component.id === id ? null : prev));
+    setReadyPreviewId((prev) => (prev === id ? null : prev));
+  }, []);
+
+  const handlePreviewReady = useCallback((id: ComponentId) => {
+    setReadyPreviewId(id);
+  }, []);
+
   const scrollToCollection = () => {
     const el = document.getElementById('collection');
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -95,43 +170,45 @@ export function HomePage() {
               Interactive 3D Electronics Explorer
             </motion.p>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.06, ease: EASE_ENTRANCE }}
-              className="font-display font-semibold text-[clamp(2.45rem,4.1vw,3.9rem)] leading-[1.06] tracking-[-0.03em] text-[#111111] dark:text-[#F5F5F3] max-w-[16ch]"
-            >
-              Every gadget has a secret. Go find it.
-            </motion.h1>
+            <h1 className="font-display font-bold text-[clamp(2.05rem,4.1vw,3.9rem)] leading-[1.06] tracking-[-0.03em] text-[#111111] dark:text-[#F5F5F3] max-w-[16ch]">
+              <LineReveal
+                lines={['Every gadget has a', 'secret. Go find it.']}
+                initialDelay={0.05}
+                lineDelay={0.09}
+                immediate
+              />
+            </h1>
 
             <motion.p
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.14, ease: EASE_ENTRANCE }}
-              className="mt-5 text-[17px] md:text-[18px] font-normal leading-[1.55] text-[#5A5A55] dark:text-[#A1A1AA] max-w-[38ch]"
+              transition={{ duration: 0.5, delay: 0.22, ease: EASE_ENTRANCE }}
+              className="mt-5 font-tagline text-[24px] md:text-[27px] font-normal leading-[1.3] text-[#5A5A55] dark:text-[#A1A1AA] max-w-[38ch]"
             >
               {SITE.hero.subline}
             </motion.p>
 
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.22, ease: EASE_ENTRANCE }}
+              transition={{ duration: 0.45, delay: 0.28, ease: EASE_ENTRANCE }}
               className="mt-8 flex flex-col items-start gap-2.5"
             >
               <div className="flex flex-wrap items-center gap-6">
-                <button
-                  type="button"
-                  onClick={scrollToCollection}
-                  data-testid="start-exploring-cta"
-                  className="group inline-flex items-center gap-3 px-7 h-12 bg-[#111111] dark:bg-[#F5F5F3] text-[#F5F5F3] dark:text-[#18181B] text-[13px] font-semibold uppercase tracking-[0.1em] hover:bg-[#22D3EE] hover:text-[#18181B] dark:hover:bg-[#22D3EE] dark:hover:text-[#18181B] transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
-                >
-                  <span>{SITE.hero.ctaLabel}</span>
-                  <ArrowRight
-                    size={15}
-                    className="group-hover:translate-x-1 transition-transform duration-200"
-                  />
-                </button>
+                <MagneticButton>
+                  <button
+                    type="button"
+                    onClick={scrollToCollection}
+                    data-testid="start-exploring-cta"
+                    className="btn-press group inline-flex items-center gap-3 px-7 h-12 bg-[#111111] dark:bg-[#F5F5F3] text-[#F5F5F3] dark:text-[#18181B] text-[13px] font-semibold uppercase tracking-[0.1em] hover:bg-[#22D3EE] hover:text-[#18181B] dark:hover:bg-[#22D3EE] dark:hover:text-[#18181B] transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
+                  >
+                    <span>{SITE.hero.ctaLabel}</span>
+                    <ArrowRight
+                      size={15}
+                      className="group-hover:translate-x-1 transition-transform duration-200"
+                    />
+                  </button>
+                </MagneticButton>
 
                 <button
                   type="button"
@@ -139,7 +216,7 @@ export function HomePage() {
                     selectComponent('half-size-breadboard');
                     window.scrollTo({ top: 0, behavior: 'auto' });
                   }}
-                  className="nav-underline text-[13px] font-medium uppercase tracking-[0.1em] text-[#111111] dark:text-[#F5F5F3] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
+                  className="btn-press nav-underline text-[13px] font-medium uppercase tracking-[0.1em] text-[#111111] dark:text-[#F5F5F3] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
                 >
                   Open Breadboard
                 </button>
@@ -185,8 +262,8 @@ export function HomePage() {
             <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-[#5A5A55] dark:text-[#9A9AA2] mb-3">
               Library v1
             </p>
-            <h2 className="font-display font-semibold text-[clamp(2.2rem,3.6vw,3.25rem)] leading-[1.05] text-[#111111] dark:text-[#F5F5F3]">
-              Pick a component
+            <h2 className="font-display font-bold text-[clamp(2.2rem,3.6vw,3.25rem)] leading-[1.05] text-[#111111] dark:text-[#F5F5F3]">
+              <LineReveal lines={['Pick a component']} />
             </h2>
           </div>
           <p className="text-[15px] leading-[1.55] text-[#5A5A55] dark:text-[#9A9AA2] max-w-[40ch]">
@@ -200,13 +277,26 @@ export function HomePage() {
               key={comp.id}
               component={comp}
               index={idx}
+              is3dReady={
+                hoveredPreview?.component.id === comp.id && readyPreviewId === comp.id
+              }
+              onHoverStart={handleHoverStart}
+              onHoverEnd={handleHoverEnd}
               onSelect={() => {
+                setHoveredPreview(null);
+                setReadyPreviewId(null);
                 selectComponent(comp.id);
                 window.scrollTo({ top: 0, behavior: 'auto' });
               }}
             />
           ))}
         </div>
+
+        <SharedCardPreviewHost
+          target={hoveredPreview}
+          ready={hoveredPreview !== null && readyPreviewId === hoveredPreview.component.id}
+          onReady={handlePreviewReady}
+        />
       </section>
 
       {/* Minimal Footer */}

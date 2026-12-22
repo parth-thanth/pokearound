@@ -6,8 +6,8 @@ export const SITE = {
   tagline: 'Every gadget has a secret. Go find it.',
   pageTitle: 'Poke Around | Every gadget has a secret.',
   taglineFont: {
-    family: 'Space Grotesk',
-    css: '"Space Grotesk", "Inter", system-ui, sans-serif',
+    family: 'Instrument Serif',
+    css: 'var(--font-tagline)',
   },
   logo: {
     light: '/assets/poke-around-logo-light.png',

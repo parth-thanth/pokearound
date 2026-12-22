@@ -4,6 +4,7 @@ import { EASE_ENTRANCE } from '../config/constants';
 import { SITE } from '../config/site';
 import { useLabStore } from '../store/useLabStore';
 import { EmailIcon, InstagramIcon, LinkedInIcon, PokeAroundLogo } from './BrandAndIcons';
+import { LineReveal } from './MotionPrimitives';
 
 function getActionIcon(id: 'instagram' | 'linkedin' | 'email') {
   switch (id) {
@@ -50,15 +51,12 @@ export function AboutPage() {
         </motion.div>
 
         {/* 2. Display headline */}
-        <motion.h1
+        <h1
           id="about-heading"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.06, ease: EASE_ENTRANCE }}
-          className="font-display font-semibold text-[clamp(2.3rem,5vw,4.25rem)] leading-[1.06] tracking-[-0.03em] text-[#111111] dark:text-[#F5F5F3] max-w-[16ch]"
+          className="font-display font-bold text-[clamp(2.3rem,5vw,4.25rem)] leading-[1.06] tracking-[-0.03em] text-[#111111] dark:text-[#F5F5F3] max-w-[16ch]"
         >
-          {SITE.about.headline}
-        </motion.h1>
+          <LineReveal lines={[SITE.about.headline]} initialDelay={0.05} immediate />
+        </h1>
 
         {/* 3. Two short sentences */}
         <motion.p
@@ -105,7 +103,7 @@ export function AboutPage() {
             type="button"
             onClick={handleBackHome}
             data-testid="about-home-button"
-            className="group inline-flex items-center gap-2.5 nav-underline text-[12px] font-medium uppercase tracking-[0.12em] text-[#5A5A55] dark:text-[#9A9AA2] hover:text-[#111111] dark:hover:text-[#F5F5F3] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
+            className="btn-press group inline-flex items-center gap-2.5 nav-underline text-[12px] font-medium uppercase tracking-[0.12em] text-[#5A5A55] dark:text-[#9A9AA2] hover:text-[#111111] dark:hover:text-[#F5F5F3] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
           >
             <ArrowLeft
               size={14}

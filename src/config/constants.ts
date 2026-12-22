@@ -19,6 +19,7 @@ export const EASE_STATE: [number, number, number, number] = [0.65, 0, 0.35, 1];
 
 export const DURATION = {
   micro: 0.18,
+  page: 0.35,
   menu: 0.4,
   scene: 0.7,
   spaceToggleMs: 900,

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { getComponentById } from '../../data/components';
 import { ExplodablePart, findPart } from './partMaterials';
@@ -35,6 +35,37 @@ export function Led5mm({ explode }: ModelProps) {
     return new THREE.TubeGeometry(curve, 24, 0.06, 8, false);
   }, []);
 
+  // Soft radial-gradient texture for the semiconductor die glow (no hard edge)
+  const glowTexture = useMemo(() => {
+    const size = 128;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const half = size / 2;
+      const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
+      grad.addColorStop(0.0, 'rgba(255, 128, 148, 0.92)');
+      grad.addColorStop(0.18, 'rgba(255, 59, 92, 0.58)');
+      grad.addColorStop(0.42, 'rgba(255, 46, 84, 0.22)');
+      grad.addColorStop(0.72, 'rgba(255, 36, 72, 0.05)');
+      grad.addColorStop(1.0, 'rgba(255, 30, 66, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+    }
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.needsUpdate = true;
+    return texture;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      glowTexture.dispose();
+    };
+  }, [glowTexture]);
+
+  const haloScale = 1.6 + explode * 2.8;
+
   return (
     <group>
       {/* Tinted red transmissive epoxy dome lens (transmission 0.9, slight roughness) */}
@@ -69,19 +100,44 @@ export function Led5mm({ explode }: ModelProps) {
         </mesh>
       </ExplodablePart>
 
-      {/* Semiconductor die (chip) */}
+      {/* Semiconductor die (chip) with soft glow growing as slider moves 0 -> 1 */}
       <ExplodablePart part={findPart(data.parts, 'semiconductor-die')} explode={explode}>
         <mesh position={[-0.75, 3.85, 0]} castShadow>
           <boxGeometry args={[0.72, 0.34, 0.72]} />
           <meshPhysicalMaterial
             color="#FF3B5C"
             emissive="#FF2E54"
-            emissiveIntensity={1.2}
+            emissiveIntensity={0.6 + explode * 2.8}
             roughness={0.22}
             metalness={0.35}
-            userData={{ baseEmissiveIntensity: 1.2 }}
+            userData={{ baseEmissiveIntensity: 0.6 + explode * 2.8 }}
           />
         </mesh>
+        {explode > 0.01 && (
+          <>
+            <sprite
+              position={[-0.75, 3.88, 0]}
+              scale={[haloScale, haloScale, 1]}
+              raycast={() => null}
+            >
+              <spriteMaterial
+                map={glowTexture}
+                transparent
+                opacity={explode * 0.85}
+                depthWrite={false}
+                blending={THREE.AdditiveBlending}
+                toneMapped={false}
+              />
+            </sprite>
+            <pointLight
+              position={[-0.75, 4.05, 0.2]}
+              color="#FF3B5C"
+              intensity={explode * 4.2}
+              distance={7.5}
+              decay={2}
+            />
+          </>
+        )}
       </ExplodablePart>
 
       {/* Gold bond wire (metalness 1, warm gold) */}

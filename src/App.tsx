@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import Lenis from 'lenis';
-import { DURATION, EASE_STATE } from './config/constants';
+import { DURATION, EASE_ENTRANCE } from './config/constants';
 import { parseRouteLocation, readHistoryDepth } from './config/navigation';
 import { SITE } from './config/site';
 import { COMPONENTS } from './data/components';
@@ -126,40 +126,40 @@ export default function App() {
             {view === 'home' ? (
               <motion.div
                 key="home-view"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: DURATION.scene * 0.6, ease: EASE_STATE }}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: DURATION.page, ease: EASE_ENTRANCE }}
               >
                 <HomePage />
               </motion.div>
             ) : view === 'component' ? (
               <motion.div
                 key="component-view"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: DURATION.scene * 0.6, ease: EASE_STATE }}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: DURATION.page, ease: EASE_ENTRANCE }}
               >
                 <ComponentPage />
               </motion.div>
             ) : view === 'about' ? (
               <motion.div
                 key="about-view"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: DURATION.scene * 0.6, ease: EASE_STATE }}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: DURATION.page, ease: EASE_ENTRANCE }}
               >
                 <AboutPage />
               </motion.div>
             ) : (
               <motion.div
                 key="not-found-view"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: DURATION.scene * 0.6, ease: EASE_STATE }}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: DURATION.page, ease: EASE_ENTRANCE }}
               >
                 <NotFoundPage />
               </motion.div>

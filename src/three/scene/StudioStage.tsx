@@ -103,9 +103,9 @@ function StudioInnerScene({
 
     if (!reducedMotion) {
       const startVec = new THREE.Vector3(
-        tgt[0] + (camPos[0] - tgt[0]) * 1.08,
-        tgt[1] + (camPos[1] - tgt[1]) * 1.08,
-        tgt[2] + (camPos[2] - tgt[2]) * 1.08
+        tgt[0] + (camPos[0] - tgt[0]) * 1.2,
+        tgt[1] + (camPos[1] - tgt[1]) * 1.2,
+        tgt[2] + (camPos[2] - tgt[2]) * 1.2
       );
       camera.position.copy(startVec);
       if (controlsRef.current) {
@@ -174,8 +174,9 @@ function StudioInnerScene({
         controls.update();
         transitionActiveRef.current = false;
       } else {
-        camera.position.lerp(desiredPosRef.current, Math.min(1, dt * 4.2));
-        controls.target.lerp(desiredTargetRef.current, Math.min(1, dt * 4.2));
+        const smoothFactor = 1 - Math.exp(-5.0 * dt);
+        camera.position.lerp(desiredPosRef.current, smoothFactor);
+        controls.target.lerp(desiredTargetRef.current, smoothFactor);
         controls.update();
         if (
           camera.position.distanceTo(desiredPosRef.current) < 0.08 &&

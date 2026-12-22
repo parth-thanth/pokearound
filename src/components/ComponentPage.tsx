@@ -6,6 +6,7 @@ import { getAdjacentComponents } from '../data/menu';
 import { useLabStore } from '../store/useLabStore';
 import { useExplode, useExplodeKeyboard } from '../three/hooks/useExplode';
 import { StudioStage } from '../three/scene/StudioStage';
+import { LineReveal } from './MotionPrimitives';
 import { OpenSlider } from './OpenSlider';
 
 export function ComponentPage() {
@@ -56,17 +57,30 @@ export function ComponentPage() {
           <StudioStage component={component} explode={displayValue} />
         </div>
 
-        {/* One-time subtle hint + floating pill OpenSlider */}
+        {/* One-time subtle hint / "Fully poked." message + floating pill OpenSlider */}
         <div className="pb-5 pt-2 flex flex-col items-center gap-4">
-          <p
-            aria-hidden={hasClickedPart}
-            className={`text-[11.5px] tracking-[0.04em] text-[#5A5A55] dark:text-[#9A9AA2] transition-opacity duration-500 ease-out pointer-events-none select-none ${
-              hasClickedPart ? 'opacity-0' : 'opacity-100'
-            }`}
-            data-testid="stage-click-hint"
-          >
-            Click any part to learn what it does
-          </p>
+          <div className="relative h-5 w-full flex items-center justify-center pointer-events-none select-none">
+            <p
+              aria-hidden={hasClickedPart || target >= 0.995}
+              className={`absolute text-[11.5px] tracking-[0.04em] text-[#5A5A55] dark:text-[#9A9AA2] transition-opacity duration-300 ease-out ${
+                hasClickedPart || target >= 0.995 ? 'opacity-0' : 'opacity-100'
+              }`}
+              data-testid="stage-click-hint"
+            >
+              Click any part to learn what it does
+            </p>
+            <p
+              role="status"
+              aria-live="polite"
+              aria-hidden={target < 0.995}
+              data-testid="fully-poked-label"
+              className={`absolute text-[11.5px] font-medium tracking-[0.06em] text-[#22D3EE] transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-opacity ${
+                target >= 0.995 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'
+              }`}
+            >
+              Fully poked.
+            </p>
+          </div>
           <OpenSlider value={target} onChange={setTarget} onReset={resetToClosed} />
         </div>
       </div>
@@ -86,7 +100,7 @@ export function ComponentPage() {
               type="button"
               onClick={goBack}
               data-testid="back-button"
-              className="group inline-flex items-center gap-1.5 text-[11.5px] font-medium uppercase tracking-[0.12em] text-[#5A5A55] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#F5F5F3] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
+              className="btn-press group inline-flex items-center gap-1.5 text-[11.5px] font-medium uppercase tracking-[0.12em] text-[#5A5A55] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#F5F5F3] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
             >
               <ArrowLeft
                 size={13}
@@ -115,8 +129,8 @@ export function ComponentPage() {
 
           {/* Headline & tagline */}
           <div>
-            <h1 className="font-display font-semibold text-[clamp(1.95rem,2.7vw,2.65rem)] leading-[1.08] text-[#111111] dark:text-[#F5F5F3]">
-              {component.name}
+            <h1 className="font-display font-bold text-[clamp(1.95rem,2.7vw,2.65rem)] leading-[1.08] text-[#111111] dark:text-[#F5F5F3]">
+              <LineReveal key={component.id} lines={[component.name]} initialDelay={0.04} immediate />
             </h1>
             <p className="mt-4 text-[15px] leading-[1.55] text-[#5A5A55] dark:text-[#9A9AA2]">
               {component.tagline}
@@ -260,7 +274,7 @@ export function ComponentPage() {
               window.scrollTo({ top: 0, behavior: 'auto' });
             }}
             data-testid="prev-component"
-            className="group text-left space-y-1 cursor-pointer"
+            className="btn-press group text-left space-y-1 cursor-pointer"
           >
             <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-[#5A5A55] dark:text-[#9A9AA2] group-hover:text-[#22D3EE] transition-colors">
               <ArrowLeft size={12} />
@@ -278,7 +292,7 @@ export function ComponentPage() {
               window.scrollTo({ top: 0, behavior: 'auto' });
             }}
             data-testid="next-component"
-            className="group text-right space-y-1 cursor-pointer"
+            className="btn-press group text-right space-y-1 cursor-pointer"
           >
             <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-[#5A5A55] dark:text-[#9A9AA2] group-hover:text-[#22D3EE] transition-colors justify-end">
               Next

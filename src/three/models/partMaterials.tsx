@@ -6,6 +6,7 @@ import { ACCENT_CYAN, CLICK_DRAG_TOLERANCE_PX, DIMMED_PART_OPACITY } from '../..
 import { PartSpec } from '../../data/types';
 import { computePartExplodeProgress, computePartRevealOpacity } from '../../data/menu';
 import { useLabStore } from '../../store/useLabStore';
+import { usePrefersReducedMotion } from '../hooks/isSoftwareGl';
 
 export interface ExplodablePartProps {
   part: PartSpec;
@@ -17,6 +18,8 @@ export interface ExplodablePartProps {
 
 const OUTLINE_FADE_DURATION = 0.2; // 200 ms cyan outline fade-in/out
 const OUTLINE_THICKNESS_PX = 2.0; // crisp 2 px selection outline
+const NUDGE_DURATION_S = 0.25; // 250 ms quick springy nudge when opened
+const NUDGE_PEAK_SCALE = 0.04; // peaks at 1.04x then returns to 1.0x
 
 const OUTLINE_VERTEX = /* glsl */ `
   uniform float uThickness;
@@ -114,6 +117,10 @@ export function ExplodablePart({
   const outlineMeshesRef = useRef<THREE.Object3D[]>([]);
   const outlineGeosRef = useRef<THREE.BufferGeometry[]>([]);
   const pointerDownPosRef = useRef<{ x: number; y: number } | null>(null);
+  const wasSelectedRef = useRef<boolean>(false);
+  const nudgeElapsedRef = useRef<number>(-1);
+  const lastAppliedScaleRef = useRef<number>(1);
+  const reducedMotion = usePrefersReducedMotion();
 
   const setHoveredPartId = useLabStore((s) => s.setHoveredPartId);
   const setHoverChip = useLabStore((s) => s.setHoverChip);
@@ -238,8 +245,35 @@ export function ExplodablePart({
 
     const state = useLabStore.getState();
     const activeId = state.selectedPartId ?? state.hoveredPartId;
+    const isSelected = state.selectedPartId === part.id;
     const isHighlighted = activeId === part.id;
     const isDimmed = activeId !== null && activeId !== part.id;
+
+    // Quick 250 ms springy nudge (scale to 1.04 and back) when description opens
+    if (isSelected && !wasSelectedRef.current && !reducedMotion) {
+      nudgeElapsedRef.current = 0;
+    }
+    wasSelectedRef.current = isSelected;
+
+    let targetScale = 1;
+    if (nudgeElapsedRef.current >= 0) {
+      if (reducedMotion) {
+        nudgeElapsedRef.current = -1;
+      } else {
+        nudgeElapsedRef.current += dt;
+        const p = nudgeElapsedRef.current / NUDGE_DURATION_S;
+        if (p >= 1) {
+          nudgeElapsedRef.current = -1;
+          targetScale = 1;
+        } else {
+          targetScale = 1 + NUDGE_PEAK_SCALE * Math.sin(Math.PI * Math.pow(p, 0.72));
+        }
+      }
+    }
+    if (lastAppliedScaleRef.current !== targetScale) {
+      lastAppliedScaleRef.current = targetScale;
+      group.scale.setScalar(targetScale);
+    }
 
     // Position offset driven directly by staggered explode math
     const tx = basePosition[0] + part.explodeVector[0] * partProgress;

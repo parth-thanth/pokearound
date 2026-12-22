@@ -26,6 +26,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [activeCategoryId, setActiveCategoryId] = useState<CategoryId | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [logoActive, setLogoActive] = useState(false);
   const [mobileExpandedId, setMobileExpandedId] = useState<CategoryId | null>('passive');
 
   const closeTimerRef = useRef<number | null>(null);
@@ -110,9 +111,13 @@ export function Navbar() {
             }}
             aria-label={`${SITE.name} home`}
             aria-current={view === 'home' ? 'page' : undefined}
-            className="inline-flex items-center hover:opacity-80 transition-opacity whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-4"
+            onMouseEnter={() => setLogoActive(true)}
+            onMouseLeave={() => setLogoActive(false)}
+            onFocus={() => setLogoActive(true)}
+            onBlur={() => setLogoActive(false)}
+            className="inline-flex items-center whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-4"
           >
-            <PokeAroundLogo size="md" />
+            <PokeAroundLogo size="md" active={logoActive} />
           </a>
 
           {/* Center: Single-row category triggers (desktop) */}
@@ -130,7 +135,7 @@ export function Navbar() {
                   onFocus={() => openCategory(group.id)}
                   onClick={() => setActiveCategoryId(isOpen ? null : group.id)}
                   aria-expanded={isOpen}
-                  className={`flex items-center gap-1 py-2 text-[13px] font-medium tracking-[0.02em] transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2 ${
+                  className={`btn-press font-nav flex items-center gap-1 py-2 text-[13px] font-semibold transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2 ${
                     isOpen
                       ? 'text-[#111111] dark:text-[#F5F5F3]'
                       : 'text-[#111111]/72 dark:text-[#F5F5F3]/72 hover:text-[#111111] dark:hover:text-[#F5F5F3]'
@@ -157,7 +162,7 @@ export function Navbar() {
               }}
               aria-label="Search components"
               data-testid="search-button"
-              className="w-10 h-10 flex items-center justify-center rounded-full text-[#111111] dark:text-[#F5F5F3] hover:bg-black/6 dark:hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
+              className="btn-press w-10 h-10 flex items-center justify-center rounded-full text-[#111111] dark:text-[#F5F5F3] hover:bg-black/6 dark:hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
             >
               <Search size={18} strokeWidth={1.75} />
             </button>
@@ -167,7 +172,7 @@ export function Navbar() {
               onClick={toggleTheme}
               aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
               data-testid="theme-toggle"
-              className="w-10 h-10 flex items-center justify-center rounded-full text-[#111111] dark:text-[#F5F5F3] hover:bg-black/6 dark:hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
+              className="btn-press w-10 h-10 flex items-center justify-center rounded-full text-[#111111] dark:text-[#F5F5F3] hover:bg-black/6 dark:hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
             >
               {theme === 'light' ? (
                 <Moon size={18} strokeWidth={1.75} />
@@ -182,7 +187,7 @@ export function Navbar() {
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
               data-testid="mobile-menu-button"
-              className="lg:hidden w-10 h-10 flex items-center justify-center rounded-full text-[#111111] dark:text-[#F5F5F3] hover:bg-black/6 dark:hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
+              className="btn-press lg:hidden w-10 h-10 flex items-center justify-center rounded-full text-[#111111] dark:text-[#F5F5F3] hover:bg-black/6 dark:hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
             >
               {mobileOpen ? <X size={20} strokeWidth={1.75} /> : <Menu size={20} strokeWidth={1.75} />}
             </button>

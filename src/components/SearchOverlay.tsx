@@ -94,7 +94,7 @@ export function SearchOverlay() {
                 type="button"
                 onClick={() => setSearchOpen(false)}
                 aria-label="Close search"
-                className="p-1.5 text-[#5A5A55] dark:text-[#9A9AA2] hover:text-[#111111] dark:hover:text-[#F5F5F3] cursor-pointer"
+                className="btn-press p-1.5 text-[#5A5A55] dark:text-[#9A9AA2] hover:text-[#111111] dark:hover:text-[#F5F5F3] cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -104,7 +104,7 @@ export function SearchOverlay() {
             <div className="max-h-[58vh] overflow-y-auto divide-y divide-black/6 dark:divide-white/6">
               {results.length === 0 ? (
                 <div className="px-6 py-12 text-center text-[14px] text-[#5A5A55] dark:text-[#9A9AA2]">
-                  No components match “{query}”.
+                  Nothing here. Try poking something else.
                 </div>
               ) : (
                 results.map((item, idx) => {
@@ -121,7 +121,7 @@ export function SearchOverlay() {
                         selectComponent(item.id);
                         window.scrollTo({ top: 0, behavior: 'auto' });
                       }}
-                      className={`w-full px-6 py-4 flex items-center justify-between gap-4 text-left transition-colors cursor-pointer ${
+                      className={`btn-press w-full px-6 py-4 flex items-center justify-between gap-4 text-left transition-colors cursor-pointer ${
                         isActive
                           ? 'bg-black/[0.045] dark:bg-white/[0.06]'
                           : 'bg-transparent hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'

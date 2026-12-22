@@ -1,22 +1,86 @@
-import { useMemo, useRef } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { ArrowDownRight } from 'lucide-react';
 import * as THREE from 'three';
 import { ComponentDefinition, ComponentId } from '../../data/types';
 import { useLabStore } from '../../store/useLabStore';
 import { ComponentModel } from '../models/ModelRegistry';
 import { detectSoftwareGl, usePrefersReducedMotion } from '../hooks/isSoftwareGl';
 
-function RotatingPreviewModel({ componentId }: { componentId: ComponentId }) {
+export interface PreviewHoverTarget {
+  component: ComponentDefinition;
+  tileEl: HTMLElement;
+  pointerRef: React.MutableRefObject<{ x: number; y: number }>;
+}
+
+const PREVIEW_HEADER_HEIGHT_PX = 72;
+
+function RotatingPreviewModel({
+  component,
+  pointerRef,
+  onReady,
+}: {
+  component: ComponentDefinition;
+  pointerRef: React.MutableRefObject<{ x: number; y: number }>;
+  onReady: (id: ComponentId) => void;
+}) {
+  const { camera, invalidate, gl } = useThree();
   const ref = useRef<THREE.Group | null>(null);
+  const spinYRef = useRef(-0.35);
+  const tiltXRef = useRef(0.1);
+  const tiltOffsetYRef = useRef(0);
+  const readyStateRef = useRef<{ id: ComponentId; frames: number; reported: boolean }>({
+    id: component.id,
+    frames: 0,
+    reported: false,
+  });
   const reducedMotion = usePrefersReducedMotion();
+
+  // Snap camera and rotation before the first frame of the newly hovered component renders
+  useLayoutEffect(() => {
+    const [cx, cy, cz] = component.camera.position;
+    camera.position.set(cx * 1.15, cy * 1.12, cz * 1.15);
+    camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
+
+    spinYRef.current = -0.35;
+    tiltXRef.current = 0.1;
+    tiltOffsetYRef.current = 0;
+
+    if (ref.current) {
+      ref.current.rotation.set(0.1, -0.35, 0);
+    }
+
+    readyStateRef.current = { id: component.id, frames: 0, reported: false };
+    gl.setClearColor(0x000000, 0);
+    invalidate();
+  }, [component.id, component.camera.position, camera, gl, invalidate]);
+
   useFrame((_, delta) => {
+    const rs = readyStateRef.current;
+    if (rs.id === component.id && !rs.reported) {
+      rs.frames += 1;
+      // Wait for 2 rendered frames so the WebGL buffer has the new model before fading in
+      if (rs.frames >= 2) {
+        rs.reported = true;
+        onReady(component.id);
+      }
+    }
+
     if (!ref.current || reducedMotion) return;
-    ref.current.rotation.y += Math.min(delta, 0.05) * 0.55;
+    const dt = Math.min(delta, 0.05);
+    spinYRef.current += dt * 0.45;
+    const px = pointerRef.current.x;
+    const py = pointerRef.current.y;
+    tiltOffsetYRef.current = THREE.MathUtils.damp(tiltOffsetYRef.current, px * 0.34, 8, dt);
+    tiltXRef.current = THREE.MathUtils.damp(tiltXRef.current, 0.1 + py * 0.18, 8, dt);
+    ref.current.rotation.y = spinYRef.current + tiltOffsetYRef.current;
+    ref.current.rotation.x = tiltXRef.current;
   });
 
   return (
     <group ref={ref} rotation={[0.1, -0.35, 0]}>
-      <ComponentModel componentId={componentId} explode={0.18} />
+      <ComponentModel componentId={component.id} explode={0.18} />
     </group>
   );
 }
@@ -116,7 +180,7 @@ function BlueprintSilhouette({ id }: { id: ComponentId }) {
           <rect x="66" y="20" width="48" height="24" fill="#C98A52" fillOpacity="0.45" />
           <line x1="66" y1="44" x2="114" y2="44" stroke={stroke} strokeWidth="1.2" strokeOpacity="0.6" />
           <text x="90" y="36" textAnchor="middle" fill={stroke} fillOpacity="0.8" fontSize="11" fontFamily="JetBrains Mono, monospace">+</text>
-          <text x="90" y="72" textAnchor="middle" fill={stroke} fillOpacity="0.75" fontSize="13" fontFamily="Inter, sans-serif" fontWeight="700">AA</text>
+          <text x="90" y="72" textAnchor="middle" fill={stroke} fillOpacity="0.75" fontSize="13" fontFamily="Manrope, sans-serif" fontWeight="700">AA</text>
           <text x="90" y="88" textAnchor="middle" fill={stroke} fillOpacity="0.55" fontSize="9" fontFamily="JetBrains Mono, monospace">1.5 V</text>
         </svg>
       );
@@ -127,7 +191,7 @@ function BlueprintSilhouette({ id }: { id: ComponentId }) {
           <polygon points="104,13 112,18 112,24 104,26 96,24 96,18" fill={stroke} fillOpacity="0.16" stroke={stroke} strokeWidth="1.3" />
           <rect x="60" y="24" width="60" height="84" rx="5" fill={stroke} fillOpacity="0.06" stroke={stroke} strokeWidth="1.5" strokeOpacity="0.85" />
           <rect x="60" y="24" width="60" height="22" fill="#C98A52" fillOpacity="0.42" />
-          <text x="90" y="74" textAnchor="middle" fill={stroke} fillOpacity="0.8" fontSize="18" fontFamily="Inter, sans-serif" fontWeight="700">9V</text>
+          <text x="90" y="74" textAnchor="middle" fill={stroke} fillOpacity="0.8" fontSize="18" fontFamily="Manrope, sans-serif" fontWeight="700">9V</text>
           <text x="90" y="90" textAnchor="middle" fill={stroke} fillOpacity="0.55" fontSize="8.5" fontFamily="JetBrains Mono, monospace">6LR61</text>
         </svg>
       );
@@ -137,7 +201,7 @@ function BlueprintSilhouette({ id }: { id: ComponentId }) {
           <ellipse cx="90" cy="66" rx="46" ry="30" fill={stroke} fillOpacity="0.06" stroke={stroke} strokeWidth="1.3" strokeOpacity="0.45" />
           <ellipse cx="90" cy="56" rx="46" ry="30" fill={stroke} fillOpacity="0.12" stroke={stroke} strokeWidth="1.5" strokeOpacity="0.9" />
           <ellipse cx="90" cy="56" rx="38" ry="24" stroke={stroke} strokeWidth="1" strokeOpacity="0.3" />
-          <text x="90" y="45" textAnchor="middle" fill={stroke} fillOpacity="0.7" fontSize="11" fontFamily="Inter, sans-serif" fontWeight="700">+</text>
+          <text x="90" y="45" textAnchor="middle" fill={stroke} fillOpacity="0.7" fontSize="11" fontFamily="Manrope, sans-serif" fontWeight="700">+</text>
           <text x="90" y="61" textAnchor="middle" fill={stroke} fillOpacity="0.75" fontSize="11" fontFamily="JetBrains Mono, monospace" fontWeight="700">CR2032</text>
           <text x="90" y="73" textAnchor="middle" fill={stroke} fillOpacity="0.5" fontSize="8" fontFamily="JetBrains Mono, monospace">3V</text>
         </svg>
@@ -264,52 +328,214 @@ function BlueprintSilhouette({ id }: { id: ComponentId }) {
 
 export function CardPreview({
   component,
-  active,
+  is3dReady = false,
 }: {
   component: ComponentDefinition;
-  active: boolean;
+  is3dReady?: boolean;
 }) {
   const theme = useLabStore((s) => s.theme);
   const isDark = theme === 'dark';
-  const isSoftwareGl = useMemo(() => detectSoftwareGl(), []);
-
-  // Keep WebGL context count low on software GL; live-mount 3D canvas strictly on hover
-  const showLive3d = active && !isSoftwareGl;
+  const reducedMotion = usePrefersReducedMotion();
 
   return (
     <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
       <div
-        className={`w-full h-full flex items-center justify-center transition-opacity duration-300 ${
-          showLive3d ? 'opacity-0 pointer-events-none' : 'opacity-100'
+        data-preview-tilt="true"
+        className={`w-full h-full flex items-center justify-center will-change-transform ${
+          reducedMotion
+            ? 'transition-opacity duration-150'
+            : 'transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]'
+        } ${
+          is3dReady ? 'opacity-0 pointer-events-none' : 'opacity-100'
         } ${isDark ? 'text-[#F5F5F3]' : 'text-[#111111]'}`}
       >
         <BlueprintSilhouette id={component.id} />
       </div>
+    </div>
+  );
+}
 
-      {showLive3d && (
-        <div className="absolute inset-0">
-          <Canvas
-            dpr={1}
-            camera={{
-              position: [
-                component.camera.position[0] * 1.15,
-                component.camera.position[1] * 1.12,
-                component.camera.position[2] * 1.15,
-              ],
-              fov: 34,
-              near: 0.2,
-              far: 1000,
-            }}
-            gl={{ antialias: true, alpha: true }}
-            style={{ background: 'transparent' }}
-          >
-            <hemisphereLight args={['#FFFFFF', '#D8D8D2', isDark ? 1.1 : 1.3]} />
-            <directionalLight position={[40, 60, 50]} intensity={2.2} />
-            <directionalLight position={[-40, 20, -30]} intensity={1.1} />
-            <RotatingPreviewModel componentId={component.id} />
-          </Canvas>
-        </div>
-      )}
+/**
+ * Single pre-warmed shared WebGL preview Canvas for all component cards.
+ * Eliminates the ~1s context-creation delay and black flash on hover:
+ * - Mounts once after the hero paints (never recreated on hover)
+ * - Stays at opacity 0 until 2 frames render for the active component
+ * - Crossfades smoothly over the card's blueprint silhouette
+ * - Pauses the render loop (frameloop="demand") when idle
+ */
+export function SharedCardPreviewHost({
+  target,
+  ready,
+  onReady,
+}: {
+  target: PreviewHoverTarget | null;
+  ready: boolean;
+  onReady: (id: ComponentId) => void;
+}) {
+  const theme = useLabStore((s) => s.theme);
+  const isDark = theme === 'dark';
+  const isSoftwareGl = useMemo(() => detectSoftwareGl(), []);
+  const reducedMotion = usePrefersReducedMotion();
+
+  const overlayRef = useRef<HTMLDivElement | null>(null);
+  const activeIdRef = useRef<ComponentId | null>(null);
+  const [canvasMounted, setCanvasMounted] = useState(false);
+
+  activeIdRef.current = target?.component.id ?? null;
+
+  // Pre-warm the single shared WebGL context once idle so first hover is instant
+  useEffect(() => {
+    if (isSoftwareGl) return;
+    let cancelled = false;
+    const mount = () => {
+      if (!cancelled) setCanvasMounted(true);
+    };
+
+    const ric = (window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    }).requestIdleCallback;
+
+    if (ric) {
+      const id = ric(mount, { timeout: 700 });
+      return () => {
+        cancelled = true;
+        (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(id);
+      };
+    }
+    const timer = window.setTimeout(mount, 250);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [isSoftwareGl]);
+
+  // Also mount immediately if user hovers before the idle timer fires
+  useEffect(() => {
+    if (target && !isSoftwareGl && !canvasMounted) {
+      setCanvasMounted(true);
+    }
+  }, [target, isSoftwareGl, canvasMounted]);
+
+  const syncRect = useCallback(() => {
+    const el = overlayRef.current;
+    const tile = target?.tileEl;
+    if (!el || !tile) return;
+    const rect = tile.getBoundingClientRect();
+    const clipTop = Math.max(0, PREVIEW_HEADER_HEIGHT_PX - rect.top);
+    el.style.width = `${rect.width}px`;
+    el.style.height = `${rect.height}px`;
+    el.style.transform = `translate3d(${rect.left}px, ${rect.top}px, 0)`;
+    el.style.clipPath = clipTop > 0 ? `inset(${clipTop}px 0px 0px 0px)` : 'none';
+  }, [target]);
+
+  // Keep overlay pixel-locked to the hovered card tile across hover lift, scroll, and resize
+  useLayoutEffect(() => {
+    if (!target) return;
+    syncRect();
+
+    let rafId: number | null = null;
+    let liftRafId: number | null = null;
+    const liftStart = performance.now();
+
+    // Follow the card's 200ms hover lift (-4px) so the 3D overlay stays perfectly aligned
+    const followLift = (now: number) => {
+      syncRect();
+      if (now - liftStart < 280) {
+        liftRafId = window.requestAnimationFrame(followLift);
+      } else {
+        liftRafId = null;
+      }
+    };
+    liftRafId = window.requestAnimationFrame(followLift);
+
+    const scheduleSync = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        syncRect();
+      });
+    };
+
+    window.addEventListener('scroll', scheduleSync, { passive: true });
+    window.addEventListener('resize', scheduleSync, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', scheduleSync);
+      window.removeEventListener('resize', scheduleSync);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (liftRafId !== null) window.cancelAnimationFrame(liftRafId);
+    };
+  }, [target, syncRect]);
+
+  const handleModelReady = useCallback(
+    (id: ComponentId) => {
+      if (activeIdRef.current === id) {
+        onReady(id);
+      }
+    },
+    [onReady]
+  );
+
+  if (isSoftwareGl || !canvasMounted) return null;
+
+  const isVisible = target !== null && ready;
+
+  return (
+    <div
+      ref={overlayRef}
+      aria-hidden="true"
+      data-testid="shared-card-preview"
+      className={`fixed top-0 left-0 z-20 pointer-events-none overflow-hidden will-change-[transform,opacity] ${
+        isVisible
+          ? reducedMotion
+            ? 'opacity-100 visible transition-opacity duration-150'
+            : 'opacity-100 visible transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]'
+          : target !== null
+            ? 'opacity-0 visible transition-none'
+            : 'opacity-0 invisible transition-none'
+      }`}
+      style={{
+        width: 280,
+        height: 210,
+        transform: 'translate3d(-9999px, -9999px, 0)',
+      }}
+    >
+      <div className="w-full h-full pointer-events-none [&_div]:!pointer-events-none [&_canvas]:!pointer-events-none">
+        <Canvas
+          dpr={[1, 1.5]}
+          frameloop={target ? 'always' : 'demand'}
+          camera={{ fov: 34, near: 0.2, far: 1000, position: [20, 14, 24] }}
+          gl={{
+            antialias: true,
+            alpha: true,
+            premultipliedAlpha: true,
+            powerPreference: 'high-performance',
+          }}
+          onCreated={({ gl }) => {
+            gl.setClearColor(0x000000, 0);
+          }}
+          style={{ background: 'transparent', pointerEvents: 'none' }}
+        >
+          <hemisphereLight args={['#FFFFFF', '#D8D8D2', isDark ? 1.15 : 1.35]} />
+          <directionalLight position={[40, 60, 50]} intensity={2.2} />
+          <directionalLight position={[-40, 20, -30]} intensity={1.1} />
+          {target && (
+            <RotatingPreviewModel
+              key={target.component.id}
+              component={target.component}
+              pointerRef={target.pointerRef}
+              onReady={handleModelReady}
+            />
+          )}
+        </Canvas>
+      </div>
+      <div
+        className={`absolute bottom-3 right-3 text-[#22D3EE] transition-opacity duration-200 ${
+          isVisible ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        <ArrowDownRight size={18} />
+      </div>
     </div>
   );
 }

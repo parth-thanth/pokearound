@@ -3,9 +3,10 @@
 
 @layer base {
   :root {
-    --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
-    --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+    --font-display: "Space Grotesk", system-ui, sans-serif;
+    --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    --font-tagline: "Instrument Serif", Georgia, serif;
 
     --cl-bg: #F5F5F3;
     --cl-surface: #ECECE8;
@@ -39,12 +40,34 @@
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.028em;
+  letter-spacing: -0.03em;
+}
+
+.font-nav {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.font-tagline {
+  font-family: var(--font-tagline);
+  font-style: italic;
 }
 
 .font-mono-tabular {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* Soft press feedback using independent CSS scale so translates never collide */
+@media (prefers-reduced-motion: no-preference) {
+  .btn-press {
+    transition-property: scale, transform, opacity, background-color, color, border-color;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-press:not(:disabled):active {
+    scale: 0.97;
+  }
 }
 
 /* Soft seamless studio stage glow (zero hard box edges) */

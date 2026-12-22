@@ -3,6 +3,7 @@ import { ArrowLeft, Search } from 'lucide-react';
 import { EASE_ENTRANCE } from '../config/constants';
 import { SITE } from '../config/site';
 import { useLabStore } from '../store/useLabStore';
+import { LineReveal } from './MotionPrimitives';
 
 export function NotFoundPage() {
   const goHome = useLabStore((s) => s.goHome);
@@ -30,15 +31,12 @@ export function NotFoundPage() {
             Error 404 · Component not found
           </motion.p>
 
-          <motion.h1
+          <h1
             id="not-found-heading"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.05, ease: EASE_ENTRANCE }}
-            className="font-display font-semibold text-[clamp(4.8rem,13vw,9.5rem)] leading-[0.9] tracking-[-0.04em] text-[#111111] dark:text-[#F5F5F3]"
+            className="font-display font-bold text-[clamp(4.8rem,13vw,9.5rem)] leading-[0.9] tracking-[-0.04em] text-[#111111] dark:text-[#F5F5F3]"
           >
-            404
-          </motion.h1>
+            <LineReveal lines={['404']} initialDelay={0.04} immediate />
+          </h1>
 
           <motion.p
             initial={{ opacity: 0, y: 14 }}
@@ -59,7 +57,7 @@ export function NotFoundPage() {
               type="button"
               onClick={handleBackHome}
               data-testid="not-found-home"
-              className="group inline-flex items-center gap-3 px-7 h-12 bg-[#111111] dark:bg-[#F5F5F3] text-[#F5F5F3] dark:text-[#18181B] text-[13px] font-semibold uppercase tracking-[0.1em] hover:bg-[#22D3EE] hover:text-[#18181B] dark:hover:bg-[#22D3EE] dark:hover:text-[#18181B] transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
+              className="btn-press group inline-flex items-center gap-3 px-7 h-12 bg-[#111111] dark:bg-[#F5F5F3] text-[#F5F5F3] dark:text-[#18181B] text-[13px] font-semibold uppercase tracking-[0.1em] hover:bg-[#22D3EE] hover:text-[#18181B] dark:hover:bg-[#22D3EE] dark:hover:text-[#18181B] transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
             >
               <ArrowLeft
                 size={15}
@@ -72,7 +70,7 @@ export function NotFoundPage() {
               type="button"
               onClick={() => setSearchOpen(true)}
               data-testid="not-found-search"
-              className="nav-underline inline-flex items-center gap-2 text-[13px] font-medium uppercase tracking-[0.1em] text-[#111111] dark:text-[#F5F5F3] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
+              className="btn-press nav-underline inline-flex items-center gap-2 text-[13px] font-medium uppercase tracking-[0.1em] text-[#111111] dark:text-[#F5F5F3] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
             >
               <Search size={14} strokeWidth={1.75} />
               <span>Search components</span>

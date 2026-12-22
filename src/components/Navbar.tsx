@@ -93,7 +93,7 @@ export function Navbar() {
         onMouseLeave={scheduleClose}
         className={`fixed top-0 left-0 right-0 z-50 h-[72px] transition-colors duration-300 ${
           isSolid
-            ? 'bg-[#F5F5F3]/95 dark:bg-[#0B0B0C]/95 border-b border-black/10 dark:border-white/10'
+            ? 'bg-[#F5F5F3]/95 dark:bg-[#18181B]/95 border-b border-black/10 dark:border-white/10'
             : 'bg-transparent border-b border-transparent'
         }`}
       >
@@ -105,9 +105,6 @@ export function Navbar() {
               e.preventDefault();
               setActiveCategoryId(null);
               setMobileOpen(false);
-              if (window.location.pathname !== '/' || window.location.search.includes('component=')) {
-                window.history.replaceState(null, '', '/');
-              }
               goHome();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -203,7 +200,7 @@ export function Navbar() {
               transition={{ duration: DURATION.menu, ease: EASE_STATE }}
               onMouseEnter={clearCloseTimer}
               onMouseLeave={scheduleClose}
-              className="hidden lg:block absolute top-[72px] left-0 right-0 bg-[#F5F5F3] dark:bg-[#0B0B0C] border-b border-black/10 dark:border-white/10"
+              className="hidden lg:block absolute top-[72px] left-0 right-0 bg-[#F5F5F3] dark:bg-[#18181B] border-b border-black/10 dark:border-white/10"
               data-testid="mega-menu"
             >
               <div className="max-w-[1600px] mx-auto px-10 py-12">
@@ -218,7 +215,7 @@ export function Navbar() {
                   >
                     {activeGroup.subcategories.map((sub, subIdx) => (
                       <div key={sub.name} className="space-y-4">
-                        <h3 className="font-display text-[30px] font-bold leading-none text-[#111111] dark:text-[#F5F5F3]">
+                        <h3 className="font-display text-[20px] font-semibold leading-tight text-[#111111] dark:text-[#F5F5F3]">
                           {sub.name}
                         </h3>
                         <ul className="space-y-2.5">
@@ -285,7 +282,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.32, ease: EASE_STATE }}
-            className="lg:hidden fixed inset-0 top-[72px] z-40 bg-[#F5F5F3] dark:bg-[#0B0B0C] overflow-y-auto px-6 py-8"
+            className="lg:hidden fixed inset-0 top-[72px] z-40 bg-[#F5F5F3] dark:bg-[#18181B] overflow-y-auto px-6 py-8"
             data-testid="mobile-drawer"
           >
             <div className="divide-y divide-black/10 dark:divide-white/10">
@@ -299,7 +296,7 @@ export function Navbar() {
                       aria-expanded={expanded}
                       className="w-full flex items-center justify-between py-2 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
                     >
-                      <span className="font-display text-[32px] font-bold leading-none text-[#111111] dark:text-[#F5F5F3]">
+                      <span className="font-display text-[24px] font-semibold leading-tight text-[#111111] dark:text-[#F5F5F3]">
                         {group.label}
                       </span>
                       <ChevronDown

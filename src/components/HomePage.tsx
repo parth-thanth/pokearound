@@ -44,7 +44,7 @@ function ComponentCard({
       </div>
 
       {/* Minimal generous tile */}
-      <div className="relative aspect-[4/3] w-full bg-[#ECECE8] dark:bg-[#141416] overflow-hidden mb-5">
+      <div className="relative aspect-[4/3] w-full bg-[#ECECE8] dark:bg-[#222226] overflow-hidden mb-5">
         <CardPreview component={component} active={hovered} />
         <div className="absolute bottom-3 right-3 text-[#111111] dark:text-[#F5F5F3] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
           <ArrowDownRight size={18} className="text-[#22D3EE]" />
@@ -52,7 +52,7 @@ function ComponentCard({
       </div>
 
       <div className="flex items-start justify-between gap-4 min-h-[64px]">
-        <h3 className="font-display text-[30px] md:text-[34px] font-bold leading-[0.96] text-[#111111] dark:text-[#F5F5F3] transition-colors">
+        <h3 className="font-display text-[21px] md:text-[23px] font-semibold leading-[1.15] text-[#111111] dark:text-[#F5F5F3] transition-colors">
           {component.name}
         </h3>
         <ArrowRight
@@ -96,22 +96,21 @@ export function HomePage() {
             </motion.p>
 
             <motion.h1
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.06, ease: EASE_ENTRANCE }}
-              className="font-display font-bold text-[clamp(4.2rem,9.2vw,8.6rem)] leading-[0.86] text-[#111111] dark:text-[#F5F5F3]"
+              className="font-display font-semibold text-[clamp(2.45rem,4.1vw,3.9rem)] leading-[1.06] tracking-[-0.03em] text-[#111111] dark:text-[#F5F5F3] max-w-[16ch]"
             >
-              {SITE.hero.headline}
+              Every gadget has a secret. Go find it.
             </motion.h1>
 
             <motion.p
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.14, ease: EASE_ENTRANCE }}
-              style={{ fontFamily: SITE.taglineFont.css }}
-              className="mt-6 italic text-[22px] md:text-[25px] leading-[1.35] tracking-normal text-[#5A5A55] dark:text-[#9A9AA2] max-w-[38ch]"
+              className="mt-5 text-[17px] md:text-[18px] font-normal leading-[1.55] text-[#5A5A55] dark:text-[#A1A1AA] max-w-[38ch]"
             >
-              {SITE.tagline}
+              {SITE.hero.subline}
             </motion.p>
 
             <motion.div
@@ -125,7 +124,7 @@ export function HomePage() {
                   type="button"
                   onClick={scrollToCollection}
                   data-testid="start-exploring-cta"
-                  className="group inline-flex items-center gap-3 px-7 h-12 bg-[#111111] dark:bg-[#F5F5F3] text-[#F5F5F3] dark:text-[#0B0B0C] text-[13px] font-semibold uppercase tracking-[0.1em] hover:bg-[#22D3EE] hover:text-[#0B0B0C] dark:hover:bg-[#22D3EE] dark:hover:text-[#0B0B0C] transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
+                  className="group inline-flex items-center gap-3 px-7 h-12 bg-[#111111] dark:bg-[#F5F5F3] text-[#F5F5F3] dark:text-[#18181B] text-[13px] font-semibold uppercase tracking-[0.1em] hover:bg-[#22D3EE] hover:text-[#18181B] dark:hover:bg-[#22D3EE] dark:hover:text-[#18181B] transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
                 >
                   <span>{SITE.hero.ctaLabel}</span>
                   <ArrowRight
@@ -186,7 +185,7 @@ export function HomePage() {
             <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-[#5A5A55] dark:text-[#9A9AA2] mb-3">
               Library v1
             </p>
-            <h2 className="font-display font-bold text-[clamp(3rem,5.5vw,5rem)] leading-[0.9] text-[#111111] dark:text-[#F5F5F3]">
+            <h2 className="font-display font-semibold text-[clamp(2.2rem,3.6vw,3.25rem)] leading-[1.05] text-[#111111] dark:text-[#F5F5F3]">
               Pick a component
             </h2>
           </div>
@@ -217,9 +216,6 @@ export function HomePage() {
             href="/"
             onClick={(e) => {
               e.preventDefault();
-              if (window.location.pathname !== '/' || window.location.search.includes('component=')) {
-                window.history.replaceState(null, '', '/');
-              }
               goHome();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -232,7 +228,6 @@ export function HomePage() {
           <button
             type="button"
             onClick={() => {
-              window.history.replaceState(null, '', '/about');
               goAbout();
               window.scrollTo({ top: 0, behavior: 'auto' });
             }}

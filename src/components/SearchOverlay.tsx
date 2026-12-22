@@ -76,7 +76,7 @@ export function SearchOverlay() {
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
             transition={{ duration: 0.3, ease: EASE_STATE }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[660px] bg-[#F5F5F3] dark:bg-[#111113] border border-black/12 dark:border-white/12 overflow-hidden"
+            className="w-full max-w-[660px] bg-[#F5F5F3] dark:bg-[#222226] border border-black/12 dark:border-white/14 overflow-hidden"
           >
             {/* Input row */}
             <div className="flex items-center gap-3 px-5 h-[62px] border-b border-black/10 dark:border-white/10">
@@ -131,7 +131,7 @@ export function SearchOverlay() {
                         <p className="text-[11px] uppercase tracking-[0.1em] text-[#5A5A55] dark:text-[#9A9AA2]">
                           {item.category} / {item.subcategory}
                         </p>
-                        <p className="font-display text-[24px] font-bold leading-tight text-[#111111] dark:text-[#F5F5F3]">
+                        <p className="font-display text-[18px] font-semibold leading-snug text-[#111111] dark:text-[#F5F5F3]">
                           {item.name}
                         </p>
                       </div>

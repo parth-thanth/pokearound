@@ -2,9 +2,9 @@ import { useEffect } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import Lenis from 'lenis';
 import { DURATION, EASE_STATE } from './config/constants';
+import { parseRouteLocation, readHistoryDepth } from './config/navigation';
 import { SITE } from './config/site';
 import { COMPONENTS } from './data/components';
-import { ComponentId } from './data/types';
 import { useLabStore } from './store/useLabStore';
 import { usePrefersReducedMotion } from './three/hooks/isSoftwareGl';
 import { Navbar } from './components/Navbar';
@@ -19,6 +19,7 @@ export default function App() {
   const theme = useLabStore((s) => s.theme);
   const view = useLabStore((s) => s.view);
   const setTheme = useLabStore((s) => s.setTheme);
+  const goHome = useLabStore((s) => s.goHome);
   const goAbout = useLabStore((s) => s.goAbout);
   const goNotFound = useLabStore((s) => s.goNotFound);
   const selectComponent = useLabStore((s) => s.selectComponent);
@@ -30,45 +31,46 @@ export default function App() {
     document.title = SITE.pageTitle;
   }, []);
 
-  // Apply URL query parameters on initial load for deep linking (?component=&theme=&explode=)
+  // Apply URL route on initial load and restore visited pages on browser Back/Forward
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const themeParam = params.get('theme');
-    if (themeParam === 'dark' || themeParam === 'light') {
-      setTheme(themeParam);
-    }
+    const validIds = new Set<string>(COMPONENTS.map((c) => c.id));
 
-    const pathname = window.location.pathname;
-    if (pathname === '/about') {
-      goAbout();
-      return;
-    }
+    const applyLocation = (applyThemeParam: boolean) => {
+      const route = parseRouteLocation(window.location.pathname, window.location.search, validIds);
+      if (applyThemeParam && route.theme) {
+        setTheme(route.theme);
+      }
 
-    const isKnownRoot = pathname === '/' || pathname === '/index.html';
-    const compParam = params.get('component');
-
-    if (!isKnownRoot) {
-      goNotFound();
-      return;
-    }
-
-    if (compParam !== null) {
-      if (COMPONENTS.some((c) => c.id === compParam)) {
-        selectComponent(compParam as ComponentId);
-      } else {
+      if (route.view === 'about') {
+        goAbout({ pushHistory: false });
+      } else if (route.view === 'component' && route.componentId) {
+        selectComponent(route.componentId, { pushHistory: false });
+      } else if (route.view === 'not-found') {
         goNotFound();
-        return;
+      } else {
+        goHome({ pushHistory: false });
       }
-    }
 
-    const explodeParam = params.get('explode');
-    if (explodeParam !== null) {
-      const parsed = Number.parseFloat(explodeParam);
-      if (Number.isFinite(parsed)) {
-        setExplodeTarget(Math.max(0, Math.min(1, parsed)));
+      if (route.explode !== undefined) {
+        setExplodeTarget(route.explode);
       }
-    }
-  }, [setTheme, goAbout, goNotFound, selectComponent, setExplodeTarget]);
+    };
+
+    // Tag initial entry with depth 0 so in-app Back never leaves the site unexpectedly
+    const currentDepth = readHistoryDepth(window.history.state);
+    window.history.replaceState(
+      { inApp: true, depth: currentDepth },
+      '',
+      `${window.location.pathname}${window.location.search}${window.location.hash}`
+    );
+    applyLocation(true);
+
+    const onPopState = () => {
+      applyLocation(false);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [setTheme, goHome, goAbout, goNotFound, selectComponent, setExplodeTarget]);
 
   // Sync Tailwind dark mode class on <html>
   useEffect(() => {
@@ -109,10 +111,10 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#F5F5F3] dark:bg-[#0B0B0C] text-[#111111] dark:text-[#F5F5F3] transition-colors duration-300">
+      <div className="min-h-screen bg-[#F5F5F3] dark:bg-[#18181B] text-[#111111] dark:text-[#F5F5F3] transition-colors duration-300">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[80] focus:px-4 focus:py-2 focus:bg-[#111111] focus:text-[#F5F5F3] dark:focus:bg-[#F5F5F3] dark:focus:text-[#0B0B0C] focus:text-[12px] focus:font-semibold focus:uppercase focus:tracking-[0.1em] focus:outline-2 focus:outline-[#22D3EE]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[80] focus:px-4 focus:py-2 focus:bg-[#111111] focus:text-[#F5F5F3] dark:focus:bg-[#F5F5F3] dark:focus:text-[#18181B] focus:text-[12px] focus:font-semibold focus:uppercase focus:tracking-[0.1em] focus:outline-2 focus:outline-[#22D3EE]"
         >
           Skip to content
         </a>

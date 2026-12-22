@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { buildRouteUrl, readHistoryDepth } from '../config/navigation';
 import { ComponentId } from '../data/types';
 
 export type AppView = 'home' | 'component' | 'about' | 'not-found';
@@ -20,7 +21,13 @@ export interface DetailCardState {
   y: number;
 }
 
+export interface NavigateOptions {
+  /** Whether to push a new entry into browser history (default: true). */
+  pushHistory?: boolean;
+}
+
 const CLICK_HINT_KEY = 'poke-around-has-clicked-part';
+const THEME_STORAGE_KEY = 'poke-around-theme';
 
 function readInitialHasClickedPart(): boolean {
   if (typeof window === 'undefined') return false;
@@ -29,6 +36,34 @@ function readInitialHasClickedPart(): boolean {
   } catch {
     return false;
   }
+}
+
+function readInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'dark';
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (stored === 'light' || stored === 'dark') return stored;
+  } catch {
+    // ignore storage errors
+  }
+  return 'dark';
+}
+
+function persistTheme(theme: ThemeMode): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function pushRouteHistory(url: string): void {
+  if (typeof window === 'undefined') return;
+  const current = `${window.location.pathname}${window.location.search}`;
+  if (current === url) return;
+  const nextDepth = readHistoryDepth(window.history.state) + 1;
+  window.history.pushState({ inApp: true, depth: nextDepth }, '', url);
 }
 
 interface LabState {
@@ -44,11 +79,12 @@ interface LabState {
   searchOpen: boolean;
 
   toggleTheme: () => void;
-  setTheme: (theme: ThemeMode) => void;
-  goHome: () => void;
-  goAbout: () => void;
+  setTheme: (theme: ThemeMode, persist?: boolean) => void;
+  goHome: (options?: NavigateOptions) => void;
+  goAbout: (options?: NavigateOptions) => void;
   goNotFound: () => void;
-  selectComponent: (id: ComponentId) => void;
+  goBack: () => void;
+  selectComponent: (id: ComponentId, options?: NavigateOptions) => void;
   setExplodeTarget: (val: number) => void;
   toggleExplode: () => void;
   setHoveredPartId: (id: string | null) => void;
@@ -59,7 +95,7 @@ interface LabState {
 }
 
 export const useLabStore = create<LabState>((set) => ({
-  theme: 'light',
+  theme: readInitialTheme(),
   view: 'home',
   activeComponentId: 'half-size-breadboard',
   explodeTarget: 0,
@@ -71,13 +107,21 @@ export const useLabStore = create<LabState>((set) => ({
   searchOpen: false,
 
   toggleTheme: () =>
-    set((s) => ({
-      theme: s.theme === 'light' ? 'dark' : 'light',
-    })),
+    set((s) => {
+      const next: ThemeMode = s.theme === 'light' ? 'dark' : 'light';
+      persistTheme(next);
+      return { theme: next };
+    }),
 
-  setTheme: (theme) => set({ theme }),
+  setTheme: (theme, persist = false) => {
+    if (persist) persistTheme(theme);
+    set({ theme });
+  },
 
-  goHome: () =>
+  goHome: (options) => {
+    if (options?.pushHistory !== false) {
+      pushRouteHistory(buildRouteUrl('home'));
+    }
     set({
       view: 'home',
       explodeTarget: 0,
@@ -85,9 +129,14 @@ export const useLabStore = create<LabState>((set) => ({
       selectedPartId: null,
       hoverChip: null,
       detailCard: null,
-    }),
+      searchOpen: false,
+    });
+  },
 
-  goAbout: () =>
+  goAbout: (options) => {
+    if (options?.pushHistory !== false) {
+      pushRouteHistory(buildRouteUrl('about'));
+    }
     set({
       view: 'about',
       explodeTarget: 0,
@@ -96,7 +145,8 @@ export const useLabStore = create<LabState>((set) => ({
       hoverChip: null,
       detailCard: null,
       searchOpen: false,
-    }),
+    });
+  },
 
   goNotFound: () =>
     set({
@@ -109,7 +159,27 @@ export const useLabStore = create<LabState>((set) => ({
       searchOpen: false,
     }),
 
-  selectComponent: (id) =>
+  goBack: () => {
+    if (typeof window !== 'undefined' && readHistoryDepth(window.history.state) > 0) {
+      window.history.back();
+      return;
+    }
+    pushRouteHistory(buildRouteUrl('home'));
+    set({
+      view: 'home',
+      explodeTarget: 0,
+      hoveredPartId: null,
+      selectedPartId: null,
+      hoverChip: null,
+      detailCard: null,
+      searchOpen: false,
+    });
+  },
+
+  selectComponent: (id, options) => {
+    if (options?.pushHistory !== false) {
+      pushRouteHistory(buildRouteUrl('component', id));
+    }
     set({
       view: 'component',
       activeComponentId: id,
@@ -119,7 +189,8 @@ export const useLabStore = create<LabState>((set) => ({
       hoverChip: null,
       detailCard: null,
       searchOpen: false,
-    }),
+    });
+  },
 
   setExplodeTarget: (val) =>
     set({

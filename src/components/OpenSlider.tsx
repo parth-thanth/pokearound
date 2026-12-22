@@ -64,7 +64,7 @@ export function OpenSlider({ value, onChange, onReset }: OpenSliderProps) {
         : 1;
 
   return (
-    <div className="w-[calc(100%-32px)] max-w-[460px] h-[56px] mx-auto px-4 sm:px-5 rounded-full backdrop-blur-md bg-white/75 dark:bg-[#141416]/75 border border-black/10 dark:border-white/12 shadow-[0_10px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_10px_30px_rgba(0,0,0,0.45)] flex items-center gap-3.5">
+    <div className="w-[calc(100%-32px)] max-w-[460px] h-[56px] mx-auto px-4 sm:px-5 rounded-full backdrop-blur-md bg-white/75 dark:bg-[#222226]/80 border border-black/10 dark:border-white/12 shadow-[0_10px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_10px_30px_rgba(0,0,0,0.38)] flex items-center gap-3.5">
       {/* Left label: Closed */}
       <button
         type="button"
@@ -115,7 +115,7 @@ export function OpenSlider({ value, onChange, onReset }: OpenSliderProps) {
           >
             {/* Percentage tooltip shown above thumb while dragging */}
             <div
-              className={`absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2 py-0.5 rounded-full bg-[#111111] dark:bg-[#F5F5F3] text-[#F5F5F3] dark:text-[#0B0B0C] text-[11px] font-mono-tabular font-medium whitespace-nowrap shadow-[0_4px_12px_rgba(0,0,0,0.18)] ${
+              className={`absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2 py-0.5 rounded-full bg-[#111111] dark:bg-[#F5F5F3] text-[#F5F5F3] dark:text-[#18181B] text-[11px] font-mono-tabular font-medium whitespace-nowrap shadow-[0_4px_12px_rgba(0,0,0,0.18)] ${
                 reducedMotion ? 'transition-opacity duration-100' : 'transition-all duration-150 ease-out'
               } ${
                 isDragging

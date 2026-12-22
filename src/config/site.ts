@@ -6,8 +6,8 @@ export const SITE = {
   tagline: 'Every gadget has a secret. Go find it.',
   pageTitle: 'Poke Around | Every gadget has a secret.',
   taglineFont: {
-    family: 'Instrument Serif',
-    css: '"Instrument Serif", Georgia, serif',
+    family: 'Space Grotesk',
+    css: '"Space Grotesk", "Inter", system-ui, sans-serif',
   },
   logo: {
     light: '/assets/poke-around-logo-light.png',
@@ -17,7 +17,8 @@ export const SITE = {
     alt: 'Poke Around',
   },
   hero: {
-    headline: 'NOTHING STAYS CLOSED.',
+    headline: 'Every gadget has a secret. Go find it.',
+    subline: 'Nothing stays closed.',
     ctaLabel: 'Start exploring',
     ctaNote: 'No screwdriver needed.',
   },

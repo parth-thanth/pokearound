@@ -12,6 +12,7 @@ export function ComponentPage() {
   const activeComponentId = useLabStore((s) => s.activeComponentId);
   const selectComponent = useLabStore((s) => s.selectComponent);
   const goHome = useLabStore((s) => s.goHome);
+  const goBack = useLabStore((s) => s.goBack);
   const hoveredPartId = useLabStore((s) => s.hoveredPartId);
   const selectedPartId = useLabStore((s) => s.selectedPartId);
   const hasClickedPart = useLabStore((s) => s.hasClickedPart);
@@ -79,27 +80,42 @@ export function ComponentPage() {
           transition={{ duration: 0.45, ease: EASE_ENTRANCE }}
           className="space-y-9"
         >
-          {/* Breadcrumb */}
-          <nav
-            aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-[#5A5A55] dark:text-[#9A9AA2]"
-          >
+          {/* Back button & Breadcrumb */}
+          <div className="space-y-3">
             <button
               type="button"
-              onClick={goHome}
-              className="hover:text-[#111111] dark:hover:text-[#F5F5F3] transition-colors cursor-pointer"
+              onClick={goBack}
+              data-testid="back-button"
+              className="group inline-flex items-center gap-1.5 text-[11.5px] font-medium uppercase tracking-[0.12em] text-[#5A5A55] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#F5F5F3] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
             >
-              {component.category}
+              <ArrowLeft
+                size={13}
+                className="group-hover:-translate-x-0.5 transition-transform duration-150"
+              />
+              <span>Back</span>
             </button>
-            <span>/</span>
-            <span>{component.subcategory}</span>
-            <span>/</span>
-            <span className="text-[#111111] dark:text-[#F5F5F3]">{component.shortName}</span>
-          </nav>
+
+            <nav
+              aria-label="Breadcrumb"
+              className="flex flex-wrap items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-[#5A5A55] dark:text-[#9A9AA2]"
+            >
+              <button
+                type="button"
+                onClick={() => goHome()}
+                className="uppercase hover:text-[#111111] dark:hover:text-[#F5F5F3] transition-colors cursor-pointer"
+              >
+                {component.category}
+              </button>
+              <span>/</span>
+              <span>{component.subcategory}</span>
+              <span>/</span>
+              <span className="text-[#111111] dark:text-[#F5F5F3]">{component.shortName}</span>
+            </nav>
+          </div>
 
           {/* Headline & tagline */}
           <div>
-            <h1 className="font-display font-bold text-[clamp(2.8rem,4.2vw,4rem)] leading-[0.9] text-[#111111] dark:text-[#F5F5F3]">
+            <h1 className="font-display font-semibold text-[clamp(1.95rem,2.7vw,2.65rem)] leading-[1.08] text-[#111111] dark:text-[#F5F5F3]">
               {component.name}
             </h1>
             <p className="mt-4 text-[15px] leading-[1.55] text-[#5A5A55] dark:text-[#9A9AA2]">
@@ -250,7 +266,7 @@ export function ComponentPage() {
               <ArrowLeft size={12} />
               Previous
             </span>
-            <span className="block font-display text-[22px] font-bold leading-none text-[#111111] dark:text-[#F5F5F3]">
+            <span className="block font-display text-[16px] font-semibold leading-tight text-[#111111] dark:text-[#F5F5F3]">
               {prev.shortName}
             </span>
           </button>
@@ -268,7 +284,7 @@ export function ComponentPage() {
               Next
               <ArrowRight size={12} />
             </span>
-            <span className="block font-display text-[22px] font-bold leading-none text-[#111111] dark:text-[#F5F5F3]">
+            <span className="block font-display text-[16px] font-semibold leading-tight text-[#111111] dark:text-[#F5F5F3]">
               {next.shortName}
             </span>
           </button>

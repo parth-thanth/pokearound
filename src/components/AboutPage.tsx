@@ -21,9 +21,6 @@ export function AboutPage() {
 
   const handleBackHome = (e?: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
     e?.preventDefault();
-    if (window.location.pathname !== '/' || window.location.search.includes('component=')) {
-      window.history.replaceState(null, '', '/');
-    }
     goHome();
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
@@ -58,7 +55,7 @@ export function AboutPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.06, ease: EASE_ENTRANCE }}
-          className="font-display font-bold text-[clamp(3.2rem,8vw,6.8rem)] leading-[0.9] text-[#111111] dark:text-[#F5F5F3] max-w-[16ch]"
+          className="font-display font-semibold text-[clamp(2.3rem,5vw,4.25rem)] leading-[1.06] tracking-[-0.03em] text-[#111111] dark:text-[#F5F5F3] max-w-[16ch]"
         >
           {SITE.about.headline}
         </motion.h1>

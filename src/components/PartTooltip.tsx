@@ -44,7 +44,7 @@ export function PartTooltip() {
               x: { type: 'spring', stiffness: 620, damping: 42, mass: 0.35 },
               y: { type: 'spring', stiffness: 620, damping: 42, mass: 0.35 },
             }}
-            className="fixed top-0 left-0 z-[58] pointer-events-none will-change-transform px-3 py-1.5 rounded-full border border-black/12 dark:border-white/14 bg-white/95 dark:bg-[#141416]/95 text-[#111111] dark:text-[#F5F5F3] shadow-[0_6px_18px_rgba(0,0,0,0.08)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.45)]"
+            className="fixed top-0 left-0 z-[58] pointer-events-none will-change-transform px-3 py-1.5 rounded-full border border-black/12 dark:border-white/14 bg-white/95 dark:bg-[#222226]/95 text-[#111111] dark:text-[#F5F5F3] shadow-[0_6px_18px_rgba(0,0,0,0.08)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.38)]"
             data-testid="hover-name-chip"
           >
             <span className="text-[12px] font-semibold tracking-[0.01em] whitespace-nowrap block">
@@ -64,7 +64,7 @@ export function PartTooltip() {
             exit={{ opacity: 0, y: 4 }}
             transition={{ duration: 0.22, ease: EASE_OUT }}
             style={{ left: cardPos.left, top: cardPos.top }}
-            className="fixed z-[60] w-[280px] max-w-[calc(100vw-32px)] rounded-[16px] bg-white dark:bg-[#141416] border border-black/8 dark:border-white/10 shadow-[0_14px_38px_rgba(0,0,0,0.14)] dark:shadow-[0_14px_38px_rgba(0,0,0,0.58)] text-[#111111] dark:text-[#F5F5F3] p-4"
+            className="fixed z-[60] w-[280px] max-w-[calc(100vw-32px)] rounded-[16px] bg-white dark:bg-[#222226] border border-black/8 dark:border-white/12 shadow-[0_14px_38px_rgba(0,0,0,0.14)] dark:shadow-[0_14px_38px_rgba(0,0,0,0.48)] text-[#111111] dark:text-[#F5F5F3] p-4"
             role="dialog"
             aria-label={detailCard.name}
             aria-live="polite"

@@ -9,9 +9,6 @@ export function NotFoundPage() {
   const setSearchOpen = useLabStore((s) => s.setSearchOpen);
 
   const handleBackHome = () => {
-    if (window.location.pathname !== '/' || window.location.search.includes('component=')) {
-      window.history.replaceState(null, '', '/');
-    }
     goHome();
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
@@ -38,7 +35,7 @@ export function NotFoundPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.05, ease: EASE_ENTRANCE }}
-            className="font-display font-bold text-[clamp(6rem,18vw,14rem)] leading-[0.84] tracking-[-0.02em] text-[#111111] dark:text-[#F5F5F3]"
+            className="font-display font-semibold text-[clamp(4.8rem,13vw,9.5rem)] leading-[0.9] tracking-[-0.04em] text-[#111111] dark:text-[#F5F5F3]"
           >
             404
           </motion.h1>
@@ -62,7 +59,7 @@ export function NotFoundPage() {
               type="button"
               onClick={handleBackHome}
               data-testid="not-found-home"
-              className="group inline-flex items-center gap-3 px-7 h-12 bg-[#111111] dark:bg-[#F5F5F3] text-[#F5F5F3] dark:text-[#0B0B0C] text-[13px] font-semibold uppercase tracking-[0.1em] hover:bg-[#22D3EE] hover:text-[#0B0B0C] dark:hover:bg-[#22D3EE] dark:hover:text-[#0B0B0C] transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
+              className="group inline-flex items-center gap-3 px-7 h-12 bg-[#111111] dark:bg-[#F5F5F3] text-[#F5F5F3] dark:text-[#18181B] text-[13px] font-semibold uppercase tracking-[0.1em] hover:bg-[#22D3EE] hover:text-[#18181B] dark:hover:bg-[#22D3EE] dark:hover:text-[#18181B] transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] focus-visible:outline-offset-2"
             >
               <ArrowLeft
                 size={15}

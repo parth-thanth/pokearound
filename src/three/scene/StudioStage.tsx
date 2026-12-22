@@ -37,8 +37,8 @@ function useGroundShadowTexture(isDark: boolean): THREE.CanvasTexture {
         size * 0.48
       );
       if (isDark) {
-        grad.addColorStop(0, 'rgba(0, 0, 0, 0.58)');
-        grad.addColorStop(0.55, 'rgba(0, 0, 0, 0.22)');
+        grad.addColorStop(0, 'rgba(0, 0, 0, 0.46)');
+        grad.addColorStop(0.55, 'rgba(0, 0, 0, 0.18)');
         grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       } else {
         grad.addColorStop(0, 'rgba(17, 17, 17, 0.22)');
@@ -240,7 +240,7 @@ function StudioInnerScene({
 
       {/* Studio light rig */}
       <hemisphereLight
-        args={[isDark ? '#ECF2FB' : '#FFFFFF', isDark ? '#242934' : '#E5E4DE', hemiIntensity]}
+        args={[isDark ? '#ECF2FB' : '#FFFFFF', isDark ? '#32353E' : '#E5E4DE', hemiIntensity]}
       />
       <ambientLight intensity={isDark ? 0.42 : 0.48} />
       <directionalLight

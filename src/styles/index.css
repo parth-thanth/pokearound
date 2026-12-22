@@ -3,7 +3,7 @@
 
 @layer base {
   :root {
-    --font-display: "Barlow Condensed", system-ui, sans-serif;
+    --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
     --font-sans: "Inter", system-ui, -apple-system, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
@@ -16,11 +16,11 @@
   }
 
   .dark {
-    --cl-bg: #0B0B0C;
-    --cl-surface: #141416;
+    --cl-bg: #18181B;
+    --cl-surface: #222226;
     --cl-ink: #F5F5F3;
-    --cl-muted: #9A9AA2;
-    --cl-border: rgba(245, 245, 243, 0.12);
+    --cl-muted: #A1A1AA;
+    --cl-border: rgba(245, 245, 243, 0.14);
     --cl-accent: #22D3EE;
   }
 
@@ -39,8 +39,7 @@
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
+  letter-spacing: -0.028em;
 }
 
 .font-mono-tabular {
@@ -60,8 +59,8 @@
 .stage-vignette-dark {
   background: radial-gradient(
     ellipse 62% 58% at 50% 50%,
-    rgba(255, 255, 255, 0.05) 0%,
-    rgba(11, 11, 12, 0) 76%
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(24, 24, 27, 0) 76%
   );
 }
 
